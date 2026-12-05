@@ -1,0 +1,89 @@
+<footer class="sj-footer">
+  <div class="container">
+    <div class="sj-footer-grid">
+      <div class="sj-footer-brand">
+        <a routerLink="/" class="footer-logo">
+          <span class="footer-logo-mark"><i class="fas fa-compass"></i></span>
+          <span>{{ content.brand.shortPrefix }}<span class="accent">{{ content.brand.shortAccent }}</span></span>
+        </a>
+        <p class="footer-tagline">{{ content.brand.tagline }}</p>
+
+        <div class="footer-contact-list">
+          <div class="contact-line">
+            <i class="fas fa-map-marker-alt"></i>
+            <span>{{ content.contact.address }}</span>
+          </div>
+          <div class="contact-line">
+            <i class="fas fa-phone-alt"></i>
+            <a [href]="'tel:' + content.contact.phonePrimary">{{ content.contact.phonePrimary }}</a>
+          </div>
+          <div class="contact-line">
+            <i class="fas fa-envelope"></i>
+            <a [href]="'mailto:' + content.contact.emailSupport">{{ content.contact.emailSupport }}</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="sj-footer-col">
+        <h6>Discover</h6>
+        <ul>
+          <li><a routerLink="/tours">Upcoming Tours</a></li>
+          <li><a routerLink="/trending">Trending Packages</a></li>
+          <li><a routerLink="/visa">Visa Assistance</a></li>
+          <li><a routerLink="/our-guides">Expert Guides</a></li>
+          <li><a routerLink="/aichotbot">AI Travel Concierge</a></li>
+        </ul>
+      </div>
+
+      <div class="sj-footer-col">
+        <h6>Company</h6>
+        <ul>
+          <li><a routerLink="/about">About Us</a></li>
+          <li><a routerLink="/blogs">Travel Journal</a></li>
+          <li><a routerLink="/contact">Contact Us</a></li>
+          <li><a routerLink="/tickets">Support Center</a></li>
+          <li><a routerLink="/my-bookings">Manage Bookings</a></li>
+        </ul>
+      </div>
+
+      <div class="sj-footer-newsletter">
+        <h6>Travel Deals &amp; Updates</h6>
+        <p>Get seasonal offers, visa updates, and curated destination guides delivered to your inbox.</p>
+
+        <form (ngSubmit)="onSubscribe()" class="newsletter-form" novalidate>
+          <div
+            class="sj-outlined-field sj-outlined-field-dark"
+            [class.is-invalid]="newsletterEmail.touched && newsletterEmail.invalid"
+          >
+            <label for="footer-newsletter-email">Email Address</label>
+            <input
+              id="footer-newsletter-email"
+              type="email"
+              [formControl]="newsletterEmail"
+              placeholder="Enter your email address"
+            />
+          </div>
+          <button type="submit" class="sj-btn sj-btn-primary">Subscribe</button>
+        </form>
+
+        @if (subscribed) {
+          <p class="newsletter-feedback success">
+            <i class="fas fa-check-circle me-1"></i> Thanks for subscribing to Swift Journey updates!
+          </p>
+        } @else if (newsletterEmail.touched && newsletterEmail.invalid) {
+          <p class="newsletter-feedback error">Please enter a valid email address.</p>
+        }
+      </div>
+    </div>
+
+    <div class="sj-footer-bottom">
+      <p>&copy; {{ content.brand.copyrightYear }} {{ content.brand.name }}. All rights reserved.</p>
+      <div class="footer-socials" aria-label="Social links">
+        <a routerLink="/contact" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
+        <a routerLink="/contact" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
+        <a routerLink="/contact" aria-label="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
+        <a routerLink="/aichotbot" aria-label="AI Concierge"><i class="fas fa-robot"></i></a>
+      </div>
+    </div>
+  </div>
+</footer>

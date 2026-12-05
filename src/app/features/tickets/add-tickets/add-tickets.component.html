@@ -1,0 +1,160 @@
+<section class="sj-page-banner add-ticket-banner">
+  <div class="container">
+    <div class="d-flex justify-content-between align-items-end flex-wrap gap-3">
+      <div>
+        <span class="sj-eyebrow sj-eyebrow-light">
+          <i class="fas fa-life-ring"></i> Support &amp; Complaints
+        </span>
+        <h1 class="mt-3 mb-2">
+          Open a <span class="sj-serif-accent hero-serif">Support Ticket</span>
+        </h1>
+        <p class="mb-0" style="max-width: 580px;">
+          Share your booking reference, describe the issue, and attach receipts or screenshots so our care team can resolve it fast.
+        </p>
+      </div>
+      <a routerLink="/tickets" class="sj-btn sj-btn-outline-light">
+        <i class="fas fa-arrow-left"></i> Back to My Tickets
+      </a>
+    </div>
+  </div>
+</section>
+
+<section class="add-ticket-shell">
+  <div class="container">
+    <div class="ticket-layout">
+      <div class="ticket-form-card sj-card">
+        @if (errorMessage) {
+          <div class="ticket-alert" role="alert">
+            <i class="fas fa-exclamation-circle"></i>
+            <span>{{ errorMessage }}</span>
+          </div>
+        }
+
+        <div class="template-row">
+          <span class="template-label">Quick subjects:</span>
+          @for (tpl of quickTemplates; track tpl) {
+            <button type="button" class="template-chip" (click)="applyTemplate(tpl)">{{ tpl }}</button>
+          }
+        </div>
+
+        <form [formGroup]="ticketForm" (ngSubmit)="submitTicket()" enctype="multipart/form-data" novalidate>
+          <div class="tf-field">
+            <div
+              class="sj-outlined-field has-icon"
+              [class.is-invalid]="ticketForm.get('title')?.touched && ticketForm.get('title')?.invalid"
+            >
+              <label for="ticket-title">Ticket Subject *</label>
+              <i class="fas fa-heading sj-field-icon"></i>
+              <input
+                id="ticket-title"
+                type="text"
+                formControlName="title"
+                placeholder="e.g. Refund status for Booking #204"
+              />
+            </div>
+            @if (ticketForm.get('title')?.touched && ticketForm.get('title')?.invalid) {
+              <small class="sj-field-error">Please enter a subject (at least 3 characters).</small>
+            }
+          </div>
+
+          <div class="tf-field">
+            <div
+              class="sj-outlined-field"
+              [class.is-invalid]="ticketForm.get('description')?.touched && ticketForm.get('description')?.invalid"
+            >
+              <label for="ticket-description">Issue Details *</label>
+              <textarea
+                id="ticket-description"
+                formControlName="description"
+                rows="5"
+                placeholder="Describe your question, booking ID, or concern in detail..."
+              ></textarea>
+            </div>
+            @if (ticketForm.get('description')?.touched && ticketForm.get('description')?.invalid) {
+              <small class="sj-field-error">Please provide at least 10 characters describing the issue.</small>
+            }
+          </div>
+
+          <div class="tf-field">
+            <label class="tf-section-label">Attachment (Optional)</label>
+
+            @if (!attachmentFile) {
+              <div
+                class="dropzone"
+                [class.is-dragging]="isDragging"
+                (dragover)="onDragOver($event)"
+                (dragleave)="onDragLeave($event)"
+                (drop)="onDrop($event)"
+              >
+                <input type="file" (change)="onFileChange($event)" aria-label="Upload attachment" />
+                <div class="dropzone-icon"><i class="fas fa-cloud-upload-alt"></i></div>
+                <h4>Drag &amp; drop a file here</h4>
+                <p>or click to browse (PNG, JPG, PDF)</p>
+              </div>
+            } @else {
+              <div class="file-preview">
+                <div class="file-preview-left">
+                  @if (fileType === 'image' && previewUrl) {
+                    <img [src]="previewUrl" alt="Selected file preview" class="preview-thumb" />
+                  } @else {
+                    <div class="preview-icon"><i class="far fa-file-alt"></i></div>
+                  }
+                  <div>
+                    <strong class="file-name">{{ attachmentFile.name }}</strong>
+                    <span class="file-size">{{ fileSize }}</span>
+                  </div>
+                </div>
+                <button type="button" class="remove-file-btn" (click)="removeFile()" aria-label="Remove attachment">
+                  <i class="fas fa-times"></i>
+                </button>
+              </div>
+            }
+          </div>
+
+          <div class="tf-field">
+            <div class="sj-outlined-field has-icon">
+              <label for="ticket-remarks">Additional Remarks (Optional)</label>
+              <i class="fas fa-comment-alt sj-field-icon"></i>
+              <input
+                id="ticket-remarks"
+                type="text"
+                formControlName="remarks"
+                placeholder="Preferred contact time or booking reference"
+              />
+            </div>
+          </div>
+
+          <div class="d-flex justify-content-end gap-3 flex-wrap pt-2">
+            <a routerLink="/tickets" class="sj-btn sj-btn-secondary">Cancel</a>
+            <button type="submit" class="sj-btn sj-btn-primary" [disabled]="isSubmitting">
+              @if (isSubmitting) {
+                <i class="fas fa-circle-notch fa-spin"></i> Submitting...
+              } @else {
+                <i class="fas fa-paper-plane"></i> Submit Ticket
+              }
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <aside class="ticket-sidebar">
+        <div class="guide-box sj-card">
+          <h3>Tips for Faster Resolution</h3>
+          <ul class="tips-list">
+            <li><i class="fas fa-check-circle"></i> Include your Booking Reference (e.g. BK-#204).</li>
+            <li><i class="fas fa-check-circle"></i> Attach a screenshot of any payment confirmation or error.</li>
+            <li><i class="fas fa-check-circle"></i> Urgent departure within 24h? Mention it clearly in Remarks.</li>
+          </ul>
+        </div>
+
+        <div class="guide-box sj-card">
+          <h3>Need an Instant Answer?</h3>
+          <p class="small mb-3">Our AI Travel Concierge is online 24/7 for itinerary, refund, and visa checklist questions.</p>
+          <a routerLink="/aichotbot" class="sj-btn sj-btn-primary w-100">
+            <i class="fas fa-robot"></i> Launch AI Concierge
+          </a>
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>

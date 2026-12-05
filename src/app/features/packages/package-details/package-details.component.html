@@ -1,0 +1,273 @@
+<!-- Loading State -->
+@if (isLoading) {
+  <section class="sj-page-shell">
+    <div class="container">
+      <div class="sj-empty-state">
+        <div class="sj-empty-state-icon"><i class="fas fa-circle-notch fa-spin"></i></div>
+        <h4>Loading package details...</h4>
+        <p>Preparing inclusions, schedule, and live per-person fares.</p>
+      </div>
+    </div>
+  </section>
+} @else if (packageData?.id) {
+  <!-- Photographic Hero -->
+  <section class="package-hero">
+    <div class="hero-media">
+      <img
+        [src]="packageData.image ? environment.imageBaseUrl + packageData.image : defultImage"
+        [alt]="packageData.name"
+      />
+      <div class="hero-scrim"></div>
+    </div>
+
+    <div class="container hero-inner">
+      <a routerLink="/trending" class="hero-back-link">
+        <i class="fas fa-arrow-left"></i> Back to Packages
+      </a>
+
+      <div class="hero-badges">
+        <span class="sj-eyebrow sj-eyebrow-light">
+          <i class="fas fa-suitcase-rolling"></i> Holiday Package
+        </span>
+        @if (packageData.trip?.route_name) {
+          <span class="hero-chip"><i class="fas fa-map-marker-alt"></i> {{ packageData.trip.route_name }}</span>
+        }
+        <span class="hero-chip"><i class="far fa-clock"></i> 3 Days / 2 Nights</span>
+      </div>
+
+      <h1>{{ packageData.name }}</h1>
+    </div>
+  </section>
+
+  <!-- Main Content & Sticky Booking Sidebar -->
+  <section class="pkg-shell">
+    <div class="container">
+      <div class="pkg-layout">
+        <!-- Left Column -->
+        <div class="pkg-main">
+          <!-- Inclusion Strip -->
+          <div class="inclusion-strip sj-card">
+            <div class="inc-tile">
+              <span class="inc-icon icon-teal"><i class="fas fa-bus"></i></span>
+              <div>
+                <small>Transport</small>
+                <span class="sj-badge" [ngClass]="packageData.includes_bus == '1' ? 'sj-badge-success' : 'sj-badge-neutral'">
+                  {{ packageData.includes_bus == '1' ? 'Included' : 'Not Included' }}
+                </span>
+              </div>
+            </div>
+
+            <div class="inc-tile">
+              <span class="inc-icon icon-emerald"><i class="fas fa-utensils"></i></span>
+              <div>
+                <small>Meals</small>
+                <span class="sj-badge" [ngClass]="packageData.includes_meal == '1' ? 'sj-badge-success' : 'sj-badge-neutral'">
+                  {{ packageData.includes_meal == '1' ? 'Included' : 'Not Included' }}
+                </span>
+              </div>
+            </div>
+
+            <div class="inc-tile">
+              <span class="inc-icon icon-amber"><i class="fas fa-hotel"></i></span>
+              <div>
+                <small>Hotel Stay</small>
+                <span class="sj-badge" [ngClass]="packageData.includes_hotel == '1' ? 'sj-badge-success' : 'sj-badge-neutral'">
+                  {{ packageData.includes_hotel == '1' ? 'Included' : 'Not Included' }}
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Package Overview -->
+          <article class="pkg-section sj-card">
+            <span class="sj-eyebrow"><i class="fas fa-info-circle"></i> Overview</span>
+            <h2 class="mt-3 mb-3">Package Highlights</h2>
+            <p class="pkg-desc">
+              {{ packageData.description || 'Complete holiday package thoughtfully curated with verified accommodations and smooth transfers.' }}
+            </p>
+          </article>
+
+          <!-- Included vs Excluded -->
+          <div class="inc-exc-grid">
+            <div class="semantic-card is-inc">
+              <h3><i class="fas fa-check-circle"></i> What's Included</h3>
+              @if (packageData.inclusions?.length) {
+                <ul>
+                  @for (item of packageData.inclusions; track item) {
+                    <li><i class="fas fa-check"></i><span>{{ item }}</span></li>
+                  }
+                </ul>
+              } @else {
+                <p class="empty-note">No specific inclusions listed.</p>
+              }
+            </div>
+
+            <div class="semantic-card is-exc">
+              <h3><i class="fas fa-times-circle"></i> What's Excluded</h3>
+              @if (packageData.exclusions?.length) {
+                <ul>
+                  @for (item of packageData.exclusions; track item) {
+                    <li><i class="fas fa-times"></i><span>{{ item }}</span></li>
+                  }
+                </ul>
+              } @else {
+                <p class="empty-note">No specific exclusions listed.</p>
+              }
+            </div>
+          </div>
+
+          <!-- Trip Schedule Timeline -->
+          <article class="pkg-section sj-card">
+            <span class="sj-eyebrow"><i class="fas fa-route"></i> Travel Schedule</span>
+            <h2 class="mt-3 mb-4">Coach Departure &amp; Arrival</h2>
+
+            <div class="route-timeline">
+              <div class="route-stop">
+                <small>Departure</small>
+                <strong>{{ packageData.trip?.departure_at || 'Origin Terminal' }}</strong>
+                <span>{{ packageData.trip?.departure_time ? (packageData.trip.departure_time | date: 'mediumDate') : 'TBA' }}</span>
+              </div>
+
+              <div class="route-connector">
+                <div class="connector-line"></div>
+                <span class="connector-badge"><i class="fas fa-bus"></i></span>
+                <small>{{ packageData.trip?.vehicle_id ? 'Coach ' + packageData.trip.vehicle_id : 'AC Coach' }}</small>
+              </div>
+
+              <div class="route-stop text-end-md">
+                <small>Arrival</small>
+                <strong>{{ packageData.trip?.arrival_at || 'Destination Hub' }}</strong>
+                <span>{{ packageData.trip?.arrival_time ? (packageData.trip.arrival_time | date: 'mediumDate') : 'TBA' }}</span>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <!-- Sticky Booking Calculator Sidebar -->
+        <aside class="pkg-sidebar">
+          <div class="booking-panel sj-card">
+            <div class="booking-panel-head">
+              <small>Starting From</small>
+              <h2>
+                ৳ {{ packageData.pricing?.[0]?.adult_price | number: '1.0-0' }}
+                <span>/ adult</span>
+              </h2>
+            </div>
+
+            <form [formGroup]="bookingForm" (ngSubmit)="submitBooking()" class="booking-panel-body">
+              <!-- Adults -->
+              <div class="stepper-row">
+                <div>
+                  <strong>Adults</strong>
+                  <small>৳ {{ packageData.pricing?.[0]?.adult_price | number: '1.0-0' }} each</small>
+                </div>
+                <div class="stepper-controls">
+                  <button type="button" (click)="decrement('adults')" aria-label="Decrease adults">
+                    <i class="fas fa-minus"></i>
+                  </button>
+                  <span>{{ bookingForm.get('adults')?.value }}</span>
+                  <button type="button" class="is-plus" (click)="increment('adults')" aria-label="Increase adults">
+                    <i class="fas fa-plus"></i>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Children -->
+              <div class="stepper-row">
+                <div>
+                  <strong>
+                    Children
+                    @if (getChildDiscount() > 0) {
+                      <span class="sj-badge sj-badge-success ms-1">{{ getChildDiscount() | number: '1.0-0' }}% OFF</span>
+                    }
+                  </strong>
+                  <small>৳ {{ packageData.pricing?.[0]?.child_price | number: '1.0-0' }} each</small>
+                </div>
+                <div class="stepper-controls">
+                  <button type="button" (click)="decrement('children')" aria-label="Decrease children">
+                    <i class="fas fa-minus"></i>
+                  </button>
+                  <span>{{ bookingForm.get('children')?.value }}</span>
+                  <button type="button" class="is-plus" (click)="increment('children')" aria-label="Increase children">
+                    <i class="fas fa-plus"></i>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Total Summary -->
+              <div class="total-box">
+                <span>Total Payable</span>
+                <strong>৳ {{ bookingForm.get('totalAmount')?.value | number: '1.0-0' }}</strong>
+              </div>
+
+              <!-- Payment Method -->
+              <div formGroupName="paymentinfo" class="payment-section">
+                <label class="field-label">Payment Method</label>
+                <div class="method-pills">
+                  <button
+                    type="button"
+                    class="method-pill"
+                    [class.active]="paymentMethod === 'bkash'"
+                    (click)="bookingForm.get('paymentinfo.payment_method')?.setValue('bkash')"
+                  >
+                    <i class="fas fa-mobile-alt"></i> bKash
+                  </button>
+                  <button
+                    type="button"
+                    class="method-pill"
+                    [class.active]="paymentMethod === 'nagad'"
+                    (click)="bookingForm.get('paymentinfo.payment_method')?.setValue('nagad')"
+                  >
+                    <i class="fas fa-wallet"></i> Nagad
+                  </button>
+                  <button
+                    type="button"
+                    class="method-pill"
+                    [class.active]="paymentMethod === 'card'"
+                    (click)="bookingForm.get('paymentinfo.payment_method')?.setValue('card')"
+                  >
+                    <i class="fas fa-credit-card"></i> Card
+                  </button>
+                </div>
+
+                @if (paymentMethod === 'bkash') {
+                  <div class="sj-outlined-field mt-3">
+                    <label>bKash Account Number</label>
+                    <input formControlName="bkash" placeholder="01XXXXXXXXX" />
+                  </div>
+                }
+                @if (paymentMethod === 'nagad') {
+                  <div class="sj-outlined-field mt-3">
+                    <label>Nagad Account Number</label>
+                    <input formControlName="nagad" placeholder="01XXXXXXXXX" />
+                  </div>
+                }
+                @if (paymentMethod === 'card') {
+                  <div class="sj-outlined-field mt-3">
+                    <label>Card Number</label>
+                    <input formControlName="card" placeholder="XXXX XXXX XXXX XXXX" />
+                  </div>
+                }
+              </div>
+
+              <button type="submit" [disabled]="bookingForm.invalid" class="sj-btn sj-btn-primary w-100 mt-4 confirm-btn">
+                Confirm Package Booking <i class="fas fa-arrow-right"></i>
+              </button>
+            </form>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+} @else {
+  <section class="sj-page-shell">
+    <div class="container">
+      <div class="sj-empty-state">
+        <div class="sj-empty-state-icon"><i class="fas fa-suitcase-rolling"></i></div>
+        <h4>Package details unavailable</h4>
+        <p>We couldn't load this holiday package right now. Browse all trending packages instead.</p>
+        <a routerLink="/trending" class="sj-btn sj-btn-primary mt-3">Explore Packages</a>
+      </div>
+    </div>
+  </section>
+}

@@ -1,0 +1,195 @@
+<section class="sj-page-banner seat-banner">
+  <div class="container">
+    <a routerLink="/tours" class="banner-back-link">
+      <i class="fas fa-arrow-left"></i> Back to Tours
+    </a>
+    <div class="seat-banner-row">
+      <div>
+        <span class="sj-eyebrow sj-eyebrow-light">
+          <i class="fas fa-chair"></i> Interactive Coach Seat Map
+        </span>
+        <h1 class="mt-3 mb-2">
+          Select Seats &amp; <span class="sj-serif-accent hero-serif">Checkout</span>
+        </h1>
+        <p class="mb-0" style="max-width: 580px;">
+          {{ tripData?.trip_name ? tripData.trip_name + ' — ' : '' }}Pick your preferred reclining seats on the coach layout below and confirm securely.
+        </p>
+      </div>
+      @if (tripData?.price) {
+        <div class="fare-pill-box">
+          <small>Per Seat Fare</small>
+          <strong>৳ {{ tripData.price | number }}</strong>
+        </div>
+      }
+    </div>
+  </div>
+</section>
+
+<section class="booking-section">
+  <div class="container">
+    @if (isLoading) {
+      <div class="sj-empty-state">
+        <div class="sj-empty-state-icon"><i class="fas fa-circle-notch fa-spin"></i></div>
+        <h4>Loading coach layout...</h4>
+        <p>Fetching live seat availability for this departure.</p>
+      </div>
+    } @else if (seatLayout.length !== 0) {
+      <div class="seat-layout-grid">
+        <!-- Coach Seat Map -->
+        <div class="bus-container sj-card">
+          <div class="bus-front">
+            <span class="door-badge"><i class="fas fa-door-open"></i> Entry</span>
+            <span class="driver-area"><i class="fas fa-bus"></i> Driver's Cabin</span>
+          </div>
+
+          <div class="aisle-labels" aria-hidden="true">
+            <span>Left Window / Aisle</span>
+            <span>Aisle</span>
+            <span>Right Aisle / Window</span>
+          </div>
+
+          <div class="seat-grid">
+            @for (seat of seatLayout; track seat.seat_id) {
+              <button
+                type="button"
+                class="seat-item"
+                (click)="toggleSeat(seat)"
+                [ngClass]="{
+                  'seat-available': +seat.is_available === 1 && !isSeatSelected(seat),
+                  'seat-selected': isSeatSelected(seat),
+                  'seat-booked': +seat.is_available === 0
+                }"
+                [disabled]="+seat.is_available === 0"
+                [attr.aria-label]="'Seat ' + seat.seat_number"
+              >
+                <i class="fas fa-chair seat-ico" aria-hidden="true"></i>
+                <span>{{ seat.seat_number }}</span>
+              </button>
+            }
+          </div>
+
+          <div class="seat-legend">
+            <div class="legend-item">
+              <span class="legend-marker marker-available"></span>
+              <span>Available</span>
+            </div>
+            <div class="legend-item">
+              <span class="legend-marker marker-selected"></span>
+              <span>Selected ({{ selectedSeats.length }})</span>
+            </div>
+            <div class="legend-item">
+              <span class="legend-marker marker-booked"></span>
+              <span>Booked</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Checkout Summary Sidebar -->
+        <aside class="summary-card sj-card">
+          <div class="summary-head">
+            <span class="sj-eyebrow"><i class="fas fa-receipt"></i> Reservation Summary</span>
+            <h2 class="mt-2 mb-0">{{ tripData?.trip_name || 'Coach Seat Booking' }}</h2>
+          </div>
+
+          <div class="selected-seats-block">
+            <label>Selected Seats ({{ selectedSeats.length }})</label>
+            <div class="selected-seats-container">
+              @if (selectedSeats.length === 0) {
+                <span class="empty-seats-note">Tap available seats on the coach map to reserve them.</span>
+              } @else {
+                @for (seat of selectedSeats; track seat.seat_id) {
+                  <span class="selected-seat-tag">
+                    Seat {{ seat.seat_number }}
+                    <button type="button" class="remove-icon" (click)="toggleSeat(seat)" aria-label="Remove seat">&times;</button>
+                  </span>
+                }
+              }
+            </div>
+          </div>
+
+          <div class="amount-box">
+            <div>
+              <span class="amount-label">Total Payable</span>
+              @if (tripData?.price) {
+                <small class="amount-sub">{{ selectedSeats.length }} × ৳ {{ tripData.price | number }}</small>
+              }
+            </div>
+            <span class="amount-value">৳ {{ totalAmount | number }}</span>
+          </div>
+
+          <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="checkout-form">
+            <div>
+              <label class="field-kicker">Payment Method</label>
+              <div class="method-pills">
+                <button
+                  type="button"
+                  class="method-pill"
+                  [class.active]="loginForm.value.payment_method === 'bkash'"
+                  (click)="selectPaymentMethod('bkash')"
+                >
+                  <i class="fas fa-mobile-alt"></i> bKash
+                </button>
+                <button
+                  type="button"
+                  class="method-pill"
+                  [class.active]="loginForm.value.payment_method === 'nagad'"
+                  (click)="selectPaymentMethod('nagad')"
+                >
+                  <i class="fas fa-wallet"></i> Nagad
+                </button>
+                <button
+                  type="button"
+                  class="method-pill"
+                  [class.active]="loginForm.value.payment_method === 'card'"
+                  (click)="selectPaymentMethod('card')"
+                >
+                  <i class="fas fa-credit-card"></i> Card
+                </button>
+              </div>
+            </div>
+
+            @if (loginForm.value.payment_method === 'bkash') {
+              <div class="sj-outlined-field">
+                <label for="bkash">bKash Number</label>
+                <input type="text" formControlName="bkash" id="bkash" placeholder="01XXXXXXXXX" />
+              </div>
+            }
+
+            @if (loginForm.value.payment_method === 'nagad') {
+              <div class="sj-outlined-field">
+                <label for="nagad">Nagad Number</label>
+                <input type="text" formControlName="nagad" id="nagad" placeholder="01XXXXXXXXX" />
+              </div>
+            }
+
+            @if (loginForm.value.payment_method === 'card') {
+              <div class="sj-outlined-field">
+                <label for="card">Card Number</label>
+                <input type="text" formControlName="card" id="card" placeholder="XXXX XXXX XXXX XXXX" />
+              </div>
+            }
+
+            <button
+              type="submit"
+              class="sj-btn sj-btn-primary w-100 confirm-btn"
+              [disabled]="selectedSeats.length === 0 || loginForm.invalid || isSubmitting"
+            >
+              @if (isSubmitting) {
+                <i class="fas fa-circle-notch fa-spin"></i> Processing...
+              } @else {
+                Confirm &amp; Pay <i class="fas fa-arrow-right"></i>
+              }
+            </button>
+          </form>
+        </aside>
+      </div>
+    } @else {
+      <div class="sj-empty-state">
+        <div class="sj-empty-state-icon"><i class="fas fa-chair"></i></div>
+        <h4>Seats are not assigned right now</h4>
+        <p>This departure doesn't have an open coach seat map at the moment. Explore other scheduled departures.</p>
+        <a routerLink="/tours" class="sj-btn sj-btn-primary mt-3">Browse Other Tours</a>
+      </div>
+    }
+  </div>
+</section>

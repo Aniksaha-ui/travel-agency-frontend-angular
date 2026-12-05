@@ -1,0 +1,139 @@
+.flight-search-container {
+  font-family: var(--sj-font-sans);
+  background: transparent;
+}
+
+.extra-small {
+  font-size: 0.76rem;
+}
+
+.flight-card {
+  position: relative;
+  border-radius: 20px !important;
+  background: var(--sj-surface);
+  color: var(--sj-ink);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.flight-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--sj-shadow-md) !important;
+}
+
+.best-deal-ribbon {
+  position: absolute;
+  top: 12px;
+  left: 16px;
+  background: #047857;
+  color: #ffffff;
+  padding: 4px 12px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  border-radius: var(--sj-radius-pill);
+  z-index: 10;
+}
+
+.flight-segment {
+  position: relative;
+}
+
+.border-bottom-mobile {
+  border-bottom: 1px dashed var(--sj-border-strong);
+}
+
+@media (min-width: 768px) {
+  .border-bottom-mobile {
+    border-bottom: none;
+  }
+}
+
+.duration-connector {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+}
+
+.connector-line {
+  width: 100%;
+  height: 2px;
+  background: var(--sj-border-strong);
+  position: relative;
+  margin: 10px 0;
+}
+
+.connector-line i {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: var(--sj-surface);
+  padding: 0 6px;
+  color: var(--sj-primary);
+  font-size: 0.85rem;
+}
+
+.bg-price-section {
+  background-color: var(--sj-surface-alt);
+  border-left: 1px solid var(--sj-border);
+}
+
+.price-main {
+  color: var(--sj-primary) !important;
+}
+
+.flight-footer {
+  background: var(--sj-surface);
+  border-top: 1px solid var(--sj-border);
+}
+
+.flight-details-panel {
+  background: var(--sj-surface-alt);
+  border-top: 1px solid var(--sj-border);
+}
+
+.detail-content {
+  background: var(--sj-surface);
+  border: 1px solid var(--sj-border);
+  color: var(--sj-ink);
+}
+
+.border-bottom-primary {
+  border-bottom: 3px solid var(--sj-primary) !important;
+  color: var(--sj-primary) !important;
+  background: transparent !important;
+}
+
+.border-start-md {
+  border-left: 1px solid var(--sj-border);
+}
+
+@media (max-width: 991px) {
+  .bg-price-section {
+    border-left: 0;
+    border-top: 1px solid var(--sj-border);
+  }
+}
+
+@media (max-width: 767px) {
+  .fs-5 {
+    font-size: 1rem !important;
+  }
+
+  .h6 {
+    font-size: 0.85rem !important;
+  }
+
+  .airline-info {
+    flex-direction: row;
+    width: 100%;
+    border-bottom: 1px solid var(--sj-border);
+    padding-bottom: 10px;
+  }
+
+  .border-start-md {
+    border-left: none;
+  }
+}

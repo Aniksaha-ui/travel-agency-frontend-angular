@@ -1,0 +1,74 @@
+<section class="sj-page-banner">
+  <div class="container">
+    <span class="sj-eyebrow sj-eyebrow-light">
+      <i class="fas fa-crown"></i> Community Favorites
+    </span>
+    <h1 class="mt-3 mb-2">People's Favorite Packages</h1>
+    <p class="mb-0" style="max-width: 600px;">
+      Discover our most booked and highest-rated all-inclusive travel experiences chosen by travelers.
+    </p>
+  </div>
+</section>
+
+<section class="py-5">
+  <div class="container">
+    @if (hasError) {
+      <div class="sj-empty-state">
+        <div class="sj-empty-state-icon"><i class="fas fa-exclamation-triangle"></i></div>
+        <h4>Unable to load trending packages</h4>
+        <p>Something went wrong while fetching community favorites.</p>
+        <button type="button" class="sj-btn sj-btn-primary mt-3" (click)="fetchTrending()">Retry</button>
+      </div>
+    } @else if (isLoading) {
+      <div class="row g-4">
+        @for (i of [1, 2, 3, 4, 5, 6]; track i) {
+          <div class="col-md-6 col-lg-4">
+            <div class="trend-skeleton"></div>
+          </div>
+        }
+      </div>
+    } @else if (trendingPackages.length === 0) {
+      <div class="sj-empty-state">
+        <div class="sj-empty-state-icon"><i class="fas fa-box-open"></i></div>
+        <h4>No package is available right now.</h4>
+        <p>Check back soon for new trending holiday deals.</p>
+      </div>
+    } @else {
+      <div class="row g-4">
+        @for (pkg of trendingPackages; track pkg.id) {
+          <div class="col-md-6 col-lg-4">
+            <article class="trend-card sj-card sj-card-interactive" (click)="goToDetails(pkg.id)">
+              <div class="trend-media">
+                <img
+                  [src]="pkg.image ? (pkg.image.startsWith('http') ? pkg.image : environment.imageBaseUrl + pkg.image) : defaultImage"
+                  [alt]="pkg.name"
+                  loading="lazy"
+                />
+                <span class="trend-count">
+                  <i class="fas fa-users"></i> {{ pkg.booking_count }} Travelers
+                </span>
+              </div>
+              <div class="trend-body">
+                <div class="trend-top">
+                  <span class="sj-badge sj-badge-info">Trending Deal</span>
+                  <div class="trend-stars" aria-label="5 star rating">
+                    <i class="fas fa-star"></i>
+                    <i class="fas fa-star"></i>
+                    <i class="fas fa-star"></i>
+                    <i class="fas fa-star"></i>
+                    <i class="fas fa-star"></i>
+                  </div>
+                </div>
+                <h3>{{ pkg.name }}</h3>
+                <div class="trend-foot">
+                  <span>Verified Selection</span>
+                  <span class="trend-cta">View Details <i class="fas fa-arrow-right"></i></span>
+                </div>
+              </div>
+            </article>
+          </div>
+        }
+      </div>
+    }
+  </div>
+</section>

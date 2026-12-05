@@ -1,0 +1,249 @@
+<!-- Atmospheric Tours Hero -->
+<section class="sj-page-banner tours-hero">
+  <div class="tours-hero-media" aria-hidden="true">
+    <img src="assets/images/banner3.jpg" alt="" />
+    <div class="tours-hero-scrim"></div>
+  </div>
+
+  <div class="container">
+    <div class="tours-hero-grid">
+      <div class="tours-hero-copy">
+        <span class="sj-eyebrow sj-eyebrow-light">
+          <i class="fas fa-compass"></i> Curated Departures · Verified Operators
+        </span>
+        <h1 class="mt-3 mb-3">
+          Explore <span class="sj-serif-accent hero-serif">Upcoming Tours</span>
+        </h1>
+        <p class="tours-hero-sub">
+          Discover scheduled group departures across beaches, misty tea valleys, and island retreats — complete with live seat selection and flexible refund protection.
+        </p>
+        <div class="hero-trust-strip">
+          <span><i class="fas fa-bolt"></i> Instant Confirmation</span>
+          <span><i class="fas fa-shield-alt"></i> 80% Flexible Refund</span>
+          <span><i class="fas fa-chair"></i> Pick Your Exact Seat</span>
+        </div>
+      </div>
+
+      <aside class="hero-spotlight-card">
+        <div class="spotlight-top">
+          <span class="spotlight-pill"><i class="fas fa-wand-magic-sparkles"></i> Smart Trip Match</span>
+          <strong>{{ tours.length }}</strong>
+          <small>Active Scheduled Departures</small>
+        </div>
+        <p>Not sure which route fits your dates or budget? Ask our AI Travel Concierge for a tailored shortlist in seconds.</p>
+        <a routerLink="/aichotbot" class="sj-btn sj-btn-light w-100">
+          <i class="fas fa-robot"></i> Ask AI Concierge
+        </a>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<!-- Floating Search & Destination Filter Dock -->
+<section class="tour-filter-shell">
+  <div class="container">
+    <div class="tour-dock sj-card">
+      <form [formGroup]="tourForm" (ngSubmit)="onSubmit()" class="tour-filter-form">
+        <div class="sj-outlined-field has-icon">
+          <label for="tour-search-place">Destination or Route</label>
+          <i class="fas fa-map-marker-alt sj-field-icon"></i>
+          <input
+            id="tour-search-place"
+            type="text"
+            formControlName="trip_name"
+            placeholder="Search Cox's Bazar, Sylhet, Sajek..."
+          />
+        </div>
+
+        <div class="sj-outlined-field">
+          <label for="tour-start-date">Departure From</label>
+          <input id="tour-start-date" type="date" formControlName="start_date" />
+        </div>
+
+        <div class="sj-outlined-field">
+          <label for="tour-end-date">Return By</label>
+          <input id="tour-end-date" type="date" formControlName="end_date" />
+        </div>
+
+        <div class="filter-actions">
+          <button class="sj-btn sj-btn-primary search-submit-btn" type="submit">
+            <i class="fas fa-search"></i> Find Tours
+          </button>
+          @if (isFiltered || activeDestination) {
+            <button class="sj-btn sj-btn-secondary" type="button" (click)="resetFilters()">
+              <i class="fas fa-undo"></i> Reset
+            </button>
+          }
+        </div>
+      </form>
+
+      <div class="quick-chip-bar" role="region" aria-label="Popular destinations">
+        <span class="chip-bar-label">Popular:</span>
+        <div class="quick-chips">
+          @for (dest of quickDestinations; track dest.label) {
+            <button
+              type="button"
+              class="dest-chip"
+              [class.active]="activeDestination === dest.value"
+              (click)="selectQuickDestination(dest.value)"
+            >
+              <i [class]="dest.icon"></i>
+              <span>{{ dest.label }}</span>
+            </button>
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Tour Results Section -->
+<section class="tours-results-section">
+  <div class="container">
+    <div class="results-header">
+      <div>
+        <h2>Available Departures <span class="count-pill">{{ displayedTours.length }}</span></h2>
+        <p class="mb-0">Real-time coach seat maps, verified hotels, and upfront BDT fares.</p>
+      </div>
+
+      <div class="results-controls">
+        <div class="sj-outlined-field sort-field">
+          <label for="tour-sort">Sort By</label>
+          <select id="tour-sort" [value]="sortBy" (change)="onSortChange($event)">
+            <option value="recommended">Recommended</option>
+            <option value="price-asc">Price: Low to High</option>
+            <option value="price-desc">Price: High to Low</option>
+            <option value="duration-asc">Shortest Duration</option>
+          </select>
+        </div>
+
+        <div class="view-switcher" role="group" aria-label="Toggle layout">
+          <button
+            type="button"
+            [class.active]="viewMode === 'list'"
+            (click)="setViewMode('list')"
+            title="List view"
+            aria-label="List view"
+          >
+            <i class="fas fa-list"></i>
+          </button>
+          <button
+            type="button"
+            [class.active]="viewMode === 'grid'"
+            (click)="setViewMode('grid')"
+            title="Grid view"
+            aria-label="Grid view"
+          >
+            <i class="fas fa-th-large"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    @if (isLoading) {
+      <div class="tours-skeleton-grid" [class.is-grid]="viewMode === 'grid'">
+        @for (i of [1, 2, 3]; track i) {
+          <app-skeleton type="card" height="240px"></app-skeleton>
+        }
+      </div>
+    } @else if (displayedTours.length === 0) {
+      <div class="sj-empty-state tour-empty">
+        <div class="sj-empty-state-icon"><i class="fas fa-map-marked-alt"></i></div>
+        <h4>{{ content.emptyStates.tours }}</h4>
+        <p>Try widening your date window, picking another destination chip, or ask our AI Concierge to suggest an upcoming departure.</p>
+        <div class="d-flex justify-content-center gap-2 flex-wrap mt-4">
+          @if (isFiltered || activeDestination) {
+            <button type="button" class="sj-btn sj-btn-primary" (click)="resetFilters()">
+              <i class="fas fa-sync-alt"></i> Show All Tours
+            </button>
+          }
+          <a routerLink="/trending" class="sj-btn sj-btn-secondary">
+            <i class="fas fa-fire"></i> View Trending Packages
+          </a>
+          <a routerLink="/aichotbot" class="sj-btn sj-btn-secondary">
+            <i class="fas fa-robot"></i> Ask AI Concierge
+          </a>
+        </div>
+      </div>
+    } @else {
+      <div class="tours-collection" [class.is-grid]="viewMode === 'grid'">
+        @for (tour of displayedTours; track tour.id) {
+          <article
+            class="tour-item-card sj-card sj-card-interactive"
+            [class.is-grid]="viewMode === 'grid'"
+            [routerLink]="['/tour', tour.id]"
+          >
+            <div class="tour-item-media">
+              <img
+                [src]="!tour.image ? defultImage : environment.imageBaseUrl + tour.image"
+                [alt]="tour.trip_name"
+                loading="lazy"
+              />
+              <div class="tour-media-scrim"></div>
+              <span class="tour-duration-pill">
+                <i class="far fa-clock"></i>
+                {{ getDurationLabel(tour) }}
+              </span>
+              <span class="tour-rating-pill">
+                <i class="fas fa-star"></i> 4.8
+              </span>
+            </div>
+
+            <div class="tour-item-body">
+              <div class="tour-item-top">
+                <span class="tour-loc">
+                  <i class="fas fa-map-marker-alt"></i> {{ tour.location || tour.route_name || "Cox's Bazar" }}
+                </span>
+                <span class="sj-badge sj-badge-success">
+                  <i class="fas fa-check-circle"></i> Instant Booking
+                </span>
+              </div>
+
+              <h3>{{ tour.trip_name }}</h3>
+
+              @if (tour.description) {
+                <p class="tour-excerpt">{{ tour.description }}</p>
+              }
+
+              <div class="tour-meta-chips">
+                @if (tour.start_date) {
+                  <span><i class="far fa-calendar-alt"></i> {{ tour.start_date | date: 'MMM d' }} – {{ tour.end_date | date: 'MMM d' }}</span>
+                }
+                <span><i class="fas fa-users"></i> 2 – 6 Travelers</span>
+                <span><i class="fas fa-shield-alt"></i> 80% refund 21+ days prior</span>
+              </div>
+            </div>
+
+            <div class="tour-item-price">
+              <div class="price-block">
+                <small>Starting From</small>
+                <strong>৳ {{ tour.price | number }}</strong>
+                <span class="per-person">Per Person · All Taxes Included</span>
+              </div>
+              <span class="sj-btn sj-btn-primary tour-cta">
+                Explore Tour <i class="fas fa-arrow-right"></i>
+              </span>
+            </div>
+          </article>
+        }
+      </div>
+    }
+
+    <!-- Travel Guarantees Strip -->
+    <div class="guarantees-strip">
+      @for (item of guarantees; track item.title) {
+        <div class="guarantee-card sj-card">
+          <span class="guarantee-icon"><i [class]="item.icon"></i></span>
+          <div>
+            <h3>{{ item.title }}</h3>
+            <p>{{ item.description }}</p>
+          </div>
+        </div>
+      }
+    </div>
+  </div>
+</section>
+
+<!-- Trending & Live Activity -->
+<app-trending-packages></app-trending-packages>
+<app-recent-activity></app-recent-activity>

@@ -1,0 +1,758 @@
+<!-- Editorial Cinematic Hero -->
+<section class="sj-hero">
+  <div class="sj-hero-media">
+    <video
+      #heroVideo
+      autoplay
+      muted
+      loop
+      playsinline
+      class="sj-hero-video"
+      poster="assets/images/banner4.jpg"
+    >
+      <source src="assets/videos/hero.mp4" type="video/mp4" />
+    </video>
+    <div class="sj-hero-overlay"></div>
+  </div>
+
+  <div class="container sj-hero-content">
+    <span class="sj-eyebrow sj-eyebrow-light">
+      <i class="fas fa-award"></i> {{ content.hero.badge }}
+    </span>
+
+    <h1 class="sj-hero-title">
+      Discover the World, <span class="sj-serif-accent sj-hero-italic">Effortlessly</span>
+    </h1>
+
+    <p class="sj-hero-subtitle">{{ content.hero.subtitle }}</p>
+
+    <div class="sj-hero-trust-row">
+      <div class="trust-pill">
+        <i class="fas fa-star"></i>
+        <span><strong>4.9 / 5</strong> from 12,000+ Travelers</span>
+      </div>
+      <div class="trust-pill">
+        <i class="fas fa-chair"></i>
+        <span>Instant Seat Selection</span>
+      </div>
+      <div class="trust-pill">
+        <i class="fas fa-passport"></i>
+        <span>98.4% Visa Approval</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Architectural Floating Search Dock -->
+<section class="sj-search-shell">
+  <div class="container">
+    <div class="sj-search-card">
+      <div class="sj-search-top">
+        <div class="sj-search-tabs" role="tablist">
+          <button
+            type="button"
+            class="sj-tab-btn"
+            [class.active]="currentComponent === 'trip'"
+            (click)="toggleComponent('trip')"
+          >
+            <i class="fas fa-plane-departure"></i>
+            <span>Flights &amp; Trips</span>
+          </button>
+
+          <button
+            type="button"
+            class="sj-tab-btn"
+            [class.active]="currentComponent === 'hotel'"
+            (click)="toggleComponent('hotel')"
+          >
+            <i class="fas fa-hotel"></i>
+            <span>Hotels &amp; Stays</span>
+          </button>
+
+          <button type="button" class="sj-tab-btn" routerLink="/visa">
+            <i class="fas fa-passport"></i>
+            <span>Visa Desk</span>
+          </button>
+        </div>
+
+        <a class="sj-ai-shortcut" routerLink="/aichotbot">
+          <i class="fas fa-robot"></i>
+          <span>Ask AI to plan my trip</span>
+          <i class="fas fa-arrow-right"></i>
+        </a>
+      </div>
+
+      <!-- Trip Search Form (Material Outlined Fields) -->
+      @if (currentComponent === 'trip') {
+        <form [formGroup]="tourForm" (ngSubmit)="onSubmit()" class="sj-search-grid trip-grid">
+          <div class="sj-outlined-field has-icon">
+            <label for="home-trip-name">{{ text.TRIP_SEARCH_PLACE }}</label>
+            <i class="fas fa-map-marker-alt sj-field-icon"></i>
+            <input
+              id="home-trip-name"
+              type="text"
+              formControlName="trip_name"
+              placeholder="Where would you like to go?"
+            />
+          </div>
+
+          <div class="sj-outlined-field has-icon">
+            <label for="home-start-date">{{ text.TRIP_DATE_FORM }}</label>
+            <i class="far fa-calendar-alt sj-field-icon"></i>
+            <input id="home-start-date" type="date" formControlName="start_date" />
+          </div>
+
+          <div class="sj-outlined-field has-icon">
+            <label for="home-end-date">{{ text.TRIP_DATE_TO }}</label>
+            <i class="far fa-calendar-check sj-field-icon"></i>
+            <input id="home-end-date" type="date" formControlName="end_date" />
+          </div>
+
+          <div class="sj-field sj-field-action">
+            <button class="sj-btn sj-btn-primary sj-search-submit" type="submit">
+              <i class="fas fa-search"></i>
+              <span>{{ text.TOUR_SEARCH }}</span>
+            </button>
+          </div>
+        </form>
+
+        <div class="sj-quick-chips">
+          <span class="chips-label">Popular:</span>
+          @for (place of quickDestinations; track place) {
+            <button type="button" class="quick-chip" (click)="selectQuickDestination(place)">
+              {{ place }}
+            </button>
+          }
+        </div>
+      }
+
+      <!-- Hotel Search Form (Material Outlined Fields + Full Hotel Search) -->
+      @if (currentComponent === 'hotel') {
+        <form [formGroup]="hotelForm" (ngSubmit)="onSubmit()" class="sj-search-grid hotel-grid">
+          <div class="sj-outlined-field has-icon">
+            <label for="home-hotel-name">{{ text.HOTEL_NAME }}</label>
+            <i class="fas fa-building sj-field-icon"></i>
+            <input
+              id="home-hotel-name"
+              type="text"
+              formControlName="hotel_name"
+              placeholder="Search hotel or resort name"
+            />
+          </div>
+
+          <div class="sj-outlined-field has-icon">
+            <label for="home-hotel-city">{{ text.HOTEL_CITY }}</label>
+            <i class="fas fa-city sj-field-icon"></i>
+            <input id="home-hotel-city" type="text" formControlName="city" placeholder="City" />
+          </div>
+
+          <div class="sj-outlined-field has-icon">
+            <label for="home-hotel-country">{{ text.HOTEL_COUNTRY }}</label>
+            <i class="fas fa-globe-asia sj-field-icon"></i>
+            <input id="home-hotel-country" type="text" formControlName="country" placeholder="Country" />
+          </div>
+
+          <div class="sj-outlined-field has-icon">
+            <label for="home-hotel-guests">{{ text.HOTEL_MAX_OCCUPANCY }}</label>
+            <i class="fas fa-users sj-field-icon"></i>
+            <input
+              id="home-hotel-guests"
+              type="number"
+              min="1"
+              formControlName="max_occupancy"
+              placeholder="Guests"
+            />
+          </div>
+
+          <div class="sj-field sj-field-action">
+            <button class="sj-btn sj-btn-primary sj-search-submit" type="submit">
+              <i class="fas fa-search"></i>
+              <span>{{ text.HOTEL_SEARCH }}</span>
+            </button>
+          </div>
+        </form>
+
+        <div class="sj-quick-chips">
+          <span class="chips-label">Popular Cities:</span>
+          @for (city of quickHotelCities; track city) {
+            <button type="button" class="quick-chip" (click)="selectQuickHotelCity(city)">
+              {{ city }}
+            </button>
+          }
+        </div>
+      }
+    </div>
+  </div>
+</section>
+
+<!-- Signature Escapes — Editorial Bento Grid (hidden during active search) -->
+@if (!isActiveSearch) {
+  <section class="sj-section sj-escapes-section">
+    <div class="container">
+      <div class="sj-section-head">
+        <div>
+          <span class="sj-eyebrow"><i class="fas fa-compass"></i> Curated Regions</span>
+          <h2 class="sj-section-title">
+            Signature <span class="sj-serif-accent text-teal-accent">Escapes</span>
+          </h2>
+        </div>
+        <a routerLink="/tours" class="sj-btn sj-btn-secondary">
+          Browse All Destinations <i class="fas fa-arrow-right"></i>
+        </a>
+      </div>
+
+      <div class="sj-bento-grid">
+        @for (escape of signatureEscapes; track escape.title) {
+          <a
+            class="sj-bento-card"
+            [class.is-featured]="escape.featured"
+            [routerLink]="escape.route"
+          >
+            <img [src]="escape.image" [alt]="escape.title" loading="lazy" />
+            <div class="sj-bento-scrim"></div>
+            <div class="sj-bento-top">
+              <span class="bento-tag">{{ escape.tag }}</span>
+              <span class="bento-price">{{ escape.priceHint }}</span>
+            </div>
+            <div class="sj-bento-body">
+              <span class="bento-region"><i class="fas fa-map-marker-alt"></i> {{ escape.region }}</span>
+              <h3>{{ escape.title }}</h3>
+            </div>
+          </a>
+        }
+      </div>
+    </div>
+  </section>
+}
+
+<!-- Live Upcoming Tours Section -->
+@if (currentComponent === 'trip') {
+  <section #searchResultsSection class="sj-section sj-section-tinted" style="scroll-margin-top: 84px;">
+    <div class="container">
+      @if (!isSearchPerformed) {
+        <div class="sj-section-head">
+          <div>
+            <span class="sj-eyebrow"><i class="fas fa-route"></i> {{ text.UPCOMING_TOURS }}</span>
+            <h2 class="sj-section-title">Explore Scheduled Tours</h2>
+          </div>
+          <a routerLink="/tours" class="sj-btn sj-btn-secondary">
+            View All Tours <i class="fas fa-arrow-right"></i>
+          </a>
+        </div>
+
+        @if (isLoadingTours) {
+          <div class="row g-4">
+            @for (i of [1, 2, 3, 4]; track i) {
+              <div class="col-12 col-sm-6 col-lg-3">
+                <app-skeleton type="card" height="310px"></app-skeleton>
+              </div>
+            }
+          </div>
+        } @else if (tours.length === 0) {
+          <div class="sj-empty-state sj-empty-rich">
+            <div class="sj-empty-state-icon"><i class="fas fa-route"></i></div>
+            <h4>{{ content.emptyStates.tours }}</h4>
+            <p>Live scheduled departures are refreshing. Explore our curated destinations or request a custom itinerary with our AI Concierge.</p>
+            <div class="d-flex justify-content-center gap-2 flex-wrap mt-3">
+              <a routerLink="/tours" class="sj-btn sj-btn-primary">Browse Tours Page</a>
+              <a routerLink="/aichotbot" class="sj-btn sj-btn-secondary">Ask AI Concierge</a>
+            </div>
+          </div>
+        } @else {
+          <div class="row g-4">
+            @for (tour of tours; track tour.id) {
+              <div class="col-12 col-sm-6 col-lg-3">
+                <article class="sj-dest-card" [routerLink]="['/tour', tour.id]">
+                  <img
+                    [src]="tour.image ? environment.imageBaseUrl + tour.image : defultImage"
+                    [alt]="tour.trip_name"
+                    loading="lazy"
+                  />
+                  <div class="sj-dest-scrim"></div>
+                  @if (tour.price) {
+                    <span class="sj-dest-price">৳ {{ tour.price }}</span>
+                  }
+                  <div class="sj-dest-body">
+                    <div class="sj-dest-loc">
+                      <i class="fas fa-map-marker-alt"></i>
+                      <span>{{ tour.location || 'Dhaka' }}</span>
+                    </div>
+                    <h3>{{ tour.trip_name }}</h3>
+                    <span class="sj-dest-cta">View Itinerary <i class="fas fa-arrow-right"></i></span>
+                  </div>
+                </article>
+              </div>
+            }
+          </div>
+        }
+      } @else {
+        <div class="sj-section-head">
+          <div>
+            <span class="sj-eyebrow">Search Results</span>
+            <h2 class="sj-section-title">Matching Trips ({{ tours.length }})</h2>
+          </div>
+          <button type="button" class="sj-btn sj-btn-secondary" (click)="resetTourSearch()">
+            <i class="fas fa-arrow-left"></i> Back to Explore
+          </button>
+        </div>
+        @if (isLoadingTours) {
+          <div class="d-grid gap-3">
+            @for (i of [1, 2, 3]; track i) {
+              <app-skeleton type="card" height="170px"></app-skeleton>
+            }
+          </div>
+        } @else {
+          <app-flight-search-result [data]="tours"></app-flight-search-result>
+        }
+      }
+    </div>
+  </section>
+}
+
+<!-- Live Hotels Section -->
+@if (currentComponent === 'hotel') {
+  <section #searchResultsSection class="sj-section sj-section-tinted" style="scroll-margin-top: 84px;">
+    <div class="container">
+      @if (isHotelSearchPerformed) {
+        <div class="sj-section-head">
+          <div>
+            <span class="sj-eyebrow"><i class="fas fa-search"></i> Hotel Search</span>
+            <h2 class="sj-section-title">
+              {{ hotels.length }} {{ hotels.length === 1 ? 'Property' : 'Properties' }} Found
+            </h2>
+          </div>
+          <div class="d-flex gap-2 flex-wrap">
+            <button type="button" class="sj-btn sj-btn-secondary" (click)="editHotelSearch()">
+              <i class="fas fa-sliders-h"></i> Edit Search
+            </button>
+            <button type="button" class="sj-btn sj-btn-secondary" (click)="resetHotelSearch()">
+              <i class="fas fa-undo"></i> Show All Hotels
+            </button>
+          </div>
+        </div>
+
+        @if (isSearchingHotels) {
+          <div class="hotel-searching-banner sj-card mb-4">
+            <i class="fas fa-circle-notch fa-spin"></i>
+            <span>Finding the best stays for you...</span>
+          </div>
+          <div class="d-grid gap-3">
+            @for (i of [1, 2, 3]; track i) {
+              <app-skeleton type="card" height="190px"></app-skeleton>
+            }
+          </div>
+        } @else if (hotels.length === 0) {
+          <div class="sj-empty-state sj-empty-rich">
+            <div class="sj-empty-state-icon"><i class="far fa-building"></i></div>
+            <h4>No hotels found</h4>
+            <p>Try changing the hotel name, city, country, or guest occupancy in your search.</p>
+            <div class="d-flex justify-content-center gap-2 flex-wrap mt-3">
+              <button type="button" class="sj-btn sj-btn-primary" (click)="resetHotelSearch()">
+                <i class="fas fa-hotel"></i> View All Hotels
+              </button>
+              <a routerLink="/contact" class="sj-btn sj-btn-secondary">Request Hotel Quote</a>
+            </div>
+          </div>
+        } @else {
+          <div class="sj-hotel-list">
+            @for (hotel of hotels; track hotel.id) {
+              <article class="sj-hotel-row sj-card sj-card-interactive" [routerLink]="['/hotel', hotel.id]">
+                <div class="sj-hotel-row-img">
+                  <img [src]="hotel.image || defultImage" [alt]="hotel.name" loading="lazy" />
+                  @if (hotel.star_rating) {
+                    <span class="sj-card-chip">{{ hotel.star_rating }} Star</span>
+                  }
+                </div>
+                <div class="sj-hotel-row-body">
+                  <div class="sj-meta-loc">
+                    <i class="fas fa-map-marker-alt"></i> {{ hotel.location || hotel.city }}, {{ hotel.country }}
+                  </div>
+                  <h3>{{ hotel.name }}</h3>
+                  <p>{{ hotel.description }}</p>
+                  @if (hotel.facilities) {
+                    <div class="sj-tag-list">
+                      @for (facility of getFacilities(hotel.facilities); track facility) {
+                        <span><i class="fas fa-check"></i> {{ facility }}</span>
+                      }
+                    </div>
+                  }
+                </div>
+                <div class="sj-hotel-row-cta">
+                  @if (hotel.star_rating) {
+                    <div class="sj-hotel-rating-pill">
+                      <i class="fas fa-star"></i>
+                      <div>
+                        <strong>{{ hotel.star_rating }}</strong>
+                        <small>rating</small>
+                      </div>
+                    </div>
+                  }
+                  @if (hotel.price_per_night) {
+                    <div class="sj-price-stack">
+                      <small>Per night</small>
+                      <strong>৳ {{ hotel.price_per_night }}</strong>
+                    </div>
+                  }
+                  <span class="sj-btn sj-btn-primary">View Details <i class="fas fa-arrow-right"></i></span>
+                </div>
+              </article>
+            }
+          </div>
+        }
+      } @else {
+        <div class="sj-section-head">
+          <div>
+            <span class="sj-eyebrow"><i class="fas fa-hotel"></i> Handpicked Stays</span>
+            <h2 class="sj-section-title">{{ text.EXPLORE_OUR_BEST_HOTELS }}</h2>
+          </div>
+        </div>
+
+        @if (isLoadingHotels) {
+          <div class="row g-4">
+            @for (i of [1, 2, 3, 4]; track i) {
+              <div class="col-12 col-sm-6 col-lg-3">
+                <app-skeleton type="card" height="320px"></app-skeleton>
+              </div>
+            }
+          </div>
+        } @else if (hotels.length === 0) {
+          <div class="sj-empty-state sj-empty-rich">
+            <div class="sj-empty-state-icon"><i class="fas fa-hotel"></i></div>
+            <h4>{{ content.emptyStates.hotels }}</h4>
+            <p>Try searching by city, country, or hotel name above, or ask our travel desk for bespoke stay recommendations.</p>
+            <div class="d-flex justify-content-center gap-2 flex-wrap mt-3">
+              <a routerLink="/contact" class="sj-btn sj-btn-primary">Request Hotel Quote</a>
+            </div>
+          </div>
+        } @else {
+          <div class="row g-4">
+            @for (hotel of hotels; track hotel.id) {
+              <div class="col-12 col-sm-6 col-lg-3">
+                <article class="sj-pkg-card sj-card sj-card-interactive" [routerLink]="['/hotel', hotel.id]">
+                  <div class="sj-pkg-media">
+                    <img [src]="hotel.image || defultImage" [alt]="hotel.name" loading="lazy" />
+                    <span class="sj-card-chip">{{ hotel.star_rating ? hotel.star_rating + ' ★' : 'Top Rated' }}</span>
+                  </div>
+                  <div class="sj-pkg-body">
+                    <div class="sj-meta-loc"><i class="fas fa-map-marker-alt"></i> {{ hotel.city }}</div>
+                    <h3>{{ hotel.name }}</h3>
+                    <div class="sj-pkg-footer">
+                      <div class="sj-price-stack">
+                        <small>Starts from</small>
+                        <strong>৳ {{ hotel.price_per_night }}</strong>
+                      </div>
+                      <span class="sj-inline-link">Book <i class="fas fa-arrow-right"></i></span>
+                    </div>
+                  </div>
+                </article>
+              </div>
+            }
+          </div>
+        }
+      }
+    </div>
+  </section>
+}
+
+<!-- Explore Sections (hidden during active trip/hotel search so only matching results show) -->
+@if (!isActiveSearch) {
+<!-- Curated Packages Section -->
+<section class="sj-section">
+  <div class="container">
+    <div class="sj-section-head">
+      <div>
+        <span class="sj-eyebrow"><i class="fas fa-suitcase-rolling"></i> All-Inclusive Holidays</span>
+        <h2 class="sj-section-title">Best Packages for Your Next Trip</h2>
+      </div>
+      <a routerLink="/trending" class="sj-btn sj-btn-secondary">
+        Trending Deals <i class="fas fa-fire"></i>
+      </a>
+    </div>
+
+    @if (isLoadingPackages) {
+      <div class="row g-4">
+        @for (i of [1, 2, 3, 4]; track i) {
+          <div class="col-12 col-sm-6 col-lg-3">
+            <app-skeleton type="card" height="340px"></app-skeleton>
+          </div>
+        }
+      </div>
+    } @else if (packages.length === 0) {
+      <div class="sj-empty-state sj-empty-rich">
+        <div class="sj-empty-state-icon"><i class="fas fa-suitcase-rolling"></i></div>
+        <h4>{{ content.emptyStates.packages }}</h4>
+        <p>Seasonal packages are updated daily. View community favorites or ask our concierge for a tailored quote.</p>
+        <div class="d-flex justify-content-center gap-2 flex-wrap mt-3">
+          <a routerLink="/trending" class="sj-btn sj-btn-primary">See Trending Packages</a>
+          <a routerLink="/contact" class="sj-btn sj-btn-secondary">Request Custom Package</a>
+        </div>
+      </div>
+    } @else {
+      <div class="row g-4">
+        @for (pack of packages.slice(0, 8); track pack.id) {
+          <div class="col-12 col-sm-6 col-lg-3">
+            <article class="sj-pkg-card sj-card sj-card-interactive" (click)="handlePackageDetails(pack.id)">
+              <div class="sj-pkg-media">
+                <img
+                  [src]="pack.image ? environment.imageBaseUrl + pack.image : defaultImageForPackage"
+                  [alt]="pack.name"
+                  loading="lazy"
+                />
+                <div class="sj-inclusions" aria-label="Package inclusions">
+                  @if (pack.includes_hotel) {
+                    <span title="Hotel included"><i class="fas fa-bed"></i></span>
+                  }
+                  @if (pack.includes_meal) {
+                    <span title="Meals included"><i class="fas fa-utensils"></i></span>
+                  }
+                  @if (pack.includes_bus) {
+                    <span title="Transport included"><i class="fas fa-bus"></i></span>
+                  }
+                </div>
+              </div>
+
+              <div class="sj-pkg-body">
+                @if (pack.trip?.route_name) {
+                  <span class="sj-route-pill">{{ pack.trip.route_name }}</span>
+                }
+                <h3>{{ pack.name }}</h3>
+
+                <div class="sj-pkg-meta">
+                  <span><i class="far fa-clock"></i> 3 Days</span>
+                  @if (pack.trip?.departure_time) {
+                    <span><i class="far fa-calendar-alt"></i> {{ pack.trip.departure_time | date: 'd MMM' }}</span>
+                  }
+                </div>
+
+                <div class="sj-pkg-footer">
+                  <div class="sj-price-stack">
+                    <small>Per Person</small>
+                    <strong>৳ {{ pack.pricing?.[0]?.adult_price || '—' }}</strong>
+                  </div>
+                  <button type="button" class="sj-inline-link-btn">
+                    View Trip <i class="fas fa-arrow-right"></i>
+                  </button>
+                </div>
+              </div>
+            </article>
+          </div>
+        }
+      </div>
+    }
+  </div>
+</section>
+
+<!-- Visa Fast-Track Spotlight -->
+<section class="sj-section sj-section-tinted">
+  <div class="container">
+    <div class="visa-spotlight-grid">
+      <div class="visa-spotlight-copy">
+        <span class="sj-eyebrow"><i class="fas fa-passport"></i> Guided Visa Desk</span>
+        <h2 class="sj-section-title">
+          Hassle-Free Visa Processing, <span class="sj-serif-accent text-teal-accent">Tracked Online</span>
+        </h2>
+        <p class="mt-3 mb-4">
+          Skip paperwork confusion. Check country-specific document checklists, upload scans securely, pay online, and follow every embassy milestone from one dashboard.
+        </p>
+
+        <div class="visa-steps-mini">
+          <div><span>01</span> Pick country &amp; visa type</div>
+          <div><span>02</span> Upload verified documents</div>
+          <div><span>03</span> Track live approval updates</div>
+        </div>
+
+        <div class="d-flex gap-3 flex-wrap mt-4">
+          <a routerLink="/visa" class="sj-btn sj-btn-primary">
+            Explore Visa Countries <i class="fas fa-arrow-right"></i>
+          </a>
+          <a routerLink="/visa/my-applications" class="sj-btn sj-btn-secondary">
+            Track Application
+          </a>
+        </div>
+      </div>
+
+      <div class="visa-country-cards">
+        @for (item of visaHighlights; track item.country) {
+          <a class="visa-mini-card sj-card sj-card-interactive" routerLink="/visa">
+            <div class="visa-code-badge">{{ item.code }}</div>
+            <div class="visa-mini-info">
+              <h4>{{ item.country }}</h4>
+              <span>{{ item.type }}</span>
+              <small><i class="far fa-clock"></i> {{ item.turnaround }}</small>
+            </div>
+            <i class="fas fa-chevron-right visa-mini-arrow"></i>
+          </a>
+        }
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Interactive AI Travel Concierge Showcase -->
+<section class="sj-section">
+  <div class="container">
+    <div class="sj-ai-showcase">
+      <div class="sj-ai-copy">
+        <span class="sj-eyebrow sj-eyebrow-light">
+          <i class="fas fa-robot"></i> Swift Journey AI Concierge
+        </span>
+        <h2>
+          Plan your entire getaway in a <span class="sj-serif-accent sj-hero-italic">single conversation</span>
+        </h2>
+        <p>
+          Compare tour dates, discover family-friendly resorts, check visa document checklists, or draft day-by-day travel itineraries instantly.
+        </p>
+        <div class="d-flex gap-3 flex-wrap mt-4">
+          <a routerLink="/aichotbot" class="sj-btn sj-btn-light">
+            <i class="fas fa-comment-dots"></i> Launch AI Concierge
+          </a>
+          <a routerLink="/contact" class="sj-btn sj-btn-outline-light">
+            Talk to a Specialist
+          </a>
+        </div>
+      </div>
+
+      <div class="sj-ai-preview" aria-hidden="true">
+        <div class="preview-header">
+          <span class="preview-dot"></span>
+          <strong>AI Travel Concierge</strong>
+          <span class="preview-pill">Instant</span>
+        </div>
+        <div class="preview-bubble user">
+          Suggest a 3-day beach &amp; resort trip from Dhaka for 2 adults under ৳35,000.
+        </div>
+        <div class="preview-bubble bot">
+          <p class="mb-2"><strong>Top Match:</strong> Cox's Bazar Coastal Escape (3D/2N)</p>
+          <div class="preview-tags">
+            <span><i class="fas fa-bed"></i> 4★ Sea-View Resort</span>
+            <span><i class="fas fa-bus"></i> AC Coach</span>
+            <span><i class="fas fa-utensils"></i> Breakfast Included</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Expert Guides (Live API) + Traveler Voices -->
+<section class="sj-section sj-section-tinted">
+  <div class="container">
+    @if (!isLoadingGuides && guides.length > 0) {
+      <div class="mb-5">
+        <div class="sj-section-head">
+          <div>
+            <span class="sj-eyebrow"><i class="fas fa-user-tie"></i> Local Specialists</span>
+            <h2 class="sj-section-title">Meet Our Expert Guides</h2>
+          </div>
+          <a routerLink="/our-guides" class="sj-btn sj-btn-secondary">
+            View All Guides <i class="fas fa-arrow-right"></i>
+          </a>
+        </div>
+
+        <div class="row g-4">
+          @for (guide of guides; track guide.id || guide.name) {
+            <div class="col-md-6 col-lg-4">
+              <article class="sj-guide-card sj-card sj-card-interactive">
+                <div class="sj-guide-top">
+                  <img
+                    [src]="'https://ui-avatars.com/api/?name=' + guide.name + '&background=0f766e&color=fff&size=128'"
+                    [alt]="guide.name"
+                    class="sj-guide-avatar"
+                  />
+                  <div>
+                    <h3>{{ guide.name }}</h3>
+                    <div class="sj-stars">
+                      @for (star of [1, 2, 3, 4, 5]; track star) {
+                        <i [class]="star <= (guide.rating || 0) ? 'fas fa-star' : 'far fa-star'"></i>
+                      }
+                      <span>{{ guide.rating || 'New' }}</span>
+                    </div>
+                  </div>
+                </div>
+                <p class="sj-guide-bio" [title]="guide.bio">{{ guide.bio || 'Certified local destination specialist.' }}</p>
+                <div class="sj-guide-foot">
+                  @if (guide.email) {
+                    <span><i class="fas fa-envelope"></i> Verified</span>
+                  }
+                  @if (guide.phone) {
+                    <span><i class="fas fa-phone-alt"></i> Available</span>
+                  }
+                </div>
+              </article>
+            </div>
+          }
+        </div>
+      </div>
+    }
+
+    <!-- Traveler Testimonials -->
+    <div class="sj-section-head sj-section-head-center">
+      <div>
+        <span class="sj-eyebrow"><i class="fas fa-heart"></i> Verified Traveler Stories</span>
+        <h2 class="sj-section-title">Loved by Travelers Across the Country</h2>
+      </div>
+    </div>
+
+    <div class="row g-4">
+      @for (review of reviews; track review.name) {
+        <div class="col-md-4">
+          <article class="review-card sj-card h-100">
+            <div class="review-stars" aria-label="5 out of 5 stars">
+              @for (s of [1, 2, 3, 4, 5]; track s) {
+                <i class="fas fa-star"></i>
+              }
+            </div>
+            <p class="review-quote">"{{ review.quote }}"</p>
+            <div class="review-author">
+              <img [src]="review.avatar" [alt]="review.name" />
+              <div>
+                <strong>{{ review.name }}</strong>
+                <span>{{ review.trip }}</span>
+              </div>
+            </div>
+          </article>
+        </div>
+      }
+    </div>
+  </div>
+</section>
+
+<!-- Why Swift Journey Strip -->
+<section class="sj-section">
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-sm-6 col-lg-3">
+        <div class="pillar-mini sj-card h-100">
+          <div class="pillar-mini-icon"><i class="fas fa-shield-alt"></i></div>
+          <h3>Verified Partners</h3>
+          <p>Hand-vetted hotels, modern AC coaches, and certified destination guides.</p>
+        </div>
+      </div>
+
+      <div class="col-sm-6 col-lg-3">
+        <div class="pillar-mini sj-card h-100">
+          <div class="pillar-mini-icon"><i class="fas fa-ticket-alt"></i></div>
+          <h3>Instant Booking Pass</h3>
+          <p>Transparent pricing in BDT with downloadable confirmation receipts.</p>
+        </div>
+      </div>
+
+      <div class="col-sm-6 col-lg-3">
+        <div class="pillar-mini sj-card h-100">
+          <div class="pillar-mini-icon"><i class="fas fa-undo-alt"></i></div>
+          <h3>Flexible Refunds</h3>
+          <p>Clear cancellation terms with live refund progress right inside your account.</p>
+        </div>
+      </div>
+
+      <div class="col-sm-6 col-lg-3">
+        <div class="pillar-mini sj-card h-100">
+          <div class="pillar-mini-icon"><i class="fas fa-headset"></i></div>
+          <h3>24/7 Traveler Care</h3>
+          <p>Dedicated support tickets plus always-on AI assistance whenever you travel.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+}

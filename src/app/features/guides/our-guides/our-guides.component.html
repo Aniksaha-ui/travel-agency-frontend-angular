@@ -1,0 +1,64 @@
+<section class="sj-page-banner">
+  <div class="container">
+    <span class="sj-eyebrow sj-eyebrow-light">
+      <i class="fas fa-user-tie"></i> Certified Specialists
+    </span>
+    <h1 class="mt-3 mb-2">Meet Our Expert Guides</h1>
+    <p class="mb-0" style="max-width: 600px;">
+      Travel with seasoned local professionals dedicated to making every leg of your trip effortless and memorable.
+    </p>
+  </div>
+</section>
+
+<section class="py-5">
+  <div class="container">
+    @if (isLoading) {
+      <div class="row g-4">
+        @for (i of [1, 2, 3, 4, 5, 6]; track i) {
+          <div class="col-md-6 col-lg-3">
+            <app-skeleton type="card" height="260px"></app-skeleton>
+          </div>
+        }
+      </div>
+    } @else if (guides.length === 0) {
+      <div class="sj-empty-state">
+        <div class="sj-empty-state-icon"><i class="fas fa-users"></i></div>
+        <h4>No guides are available right now.</h4>
+        <p>Check back soon to view our destination specialists.</p>
+      </div>
+    } @else {
+      <div class="row g-4">
+        @for (guide of guides; track guide.id || guide.name) {
+          <div class="col-md-6 col-lg-3">
+            <article class="guide-profile sj-card sj-card-interactive">
+              <img
+                [src]="'https://ui-avatars.com/api/?name=' + guide.name + '&background=0f766e&color=fff&size=160'"
+                [alt]="guide.name"
+                class="guide-avatar"
+              />
+              <h3>{{ guide.name }}</h3>
+              <div class="guide-rating">
+                <i class="fas fa-star"></i>
+                <span>{{ guide.rating || 'New' }}</span>
+              </div>
+              <p class="guide-bio" [title]="guide.bio">
+                {{ guide.bio || 'Certified local guide specializing in curated tours.' }}
+              </p>
+
+              <div class="guide-contacts">
+                @if (guide.phone) {
+                  <div><i class="fas fa-phone-alt"></i> {{ guide.phone }}</div>
+                }
+                @if (guide.email) {
+                  <div class="text-truncate" [title]="guide.email">
+                    <i class="fas fa-envelope"></i> {{ guide.email }}
+                  </div>
+                }
+              </div>
+            </article>
+          </div>
+        }
+      </div>
+    }
+  </div>
+</section>

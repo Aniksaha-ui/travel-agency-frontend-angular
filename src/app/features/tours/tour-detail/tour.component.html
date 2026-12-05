@@ -1,0 +1,257 @@
+<!-- Loading State -->
+@if (isLoading) {
+  <section class="sj-page-shell">
+    <div class="container">
+      <div class="sj-empty-state">
+        <div class="sj-empty-state-icon"><i class="fas fa-circle-notch fa-spin"></i></div>
+        <h4>Loading tour details...</h4>
+        <p>Preparing departure schedule, pricing, and related packages.</p>
+      </div>
+    </div>
+  </section>
+} @else if (tourInfo) {
+  <!-- Full-Bleed Photographic Hero -->
+  <section class="tour-detail-hero">
+    <div class="hero-media">
+      <img
+        [src]="!tourInfo.image ? defultImage : environment.imageBaseUrl + tourInfo.image"
+        [alt]="tourInfo.trip_name"
+      />
+      <div class="hero-scrim"></div>
+    </div>
+
+    <div class="container hero-inner">
+      <a routerLink="/tours" class="hero-back-link">
+        <i class="fas fa-arrow-left"></i> Back to All Tours
+      </a>
+
+      <div class="hero-badge-row">
+        <span class="sj-eyebrow sj-eyebrow-light">
+          <i class="fas fa-award"></i> Signature Departure
+        </span>
+        @if (tourInfo.route_name || tourInfo.location) {
+          <span class="hero-meta-chip">
+            <i class="fas fa-map-marker-alt"></i> {{ tourInfo.route_name || tourInfo.location }}
+          </span>
+        }
+        <span class="hero-meta-chip rating">
+          <i class="fas fa-star"></i> 4.8 Verified Rating
+        </span>
+      </div>
+
+      <h1>{{ tourInfo.trip_name }}</h1>
+      <p class="hero-lead">
+        Hand-curated comfort, verified transport, and flexible booking protection from start to finish.
+      </p>
+
+      <div class="hero-cta-row">
+        @if (isLoggedIn) {
+          <button type="button" class="sj-btn sj-btn-primary hero-btn" (click)="bookNow(tourInfo.id)">
+            <i class="fas fa-chair"></i> Select Seats &amp; Book <i class="fas fa-arrow-right"></i>
+          </button>
+        } @else {
+          <a routerLink="/login" class="sj-btn sj-btn-light hero-btn">
+            <i class="fas fa-sign-in-alt"></i> Sign In to Reserve Seats
+          </a>
+        }
+        <a routerLink="/aichotbot" class="sj-btn sj-btn-glass">
+          <i class="fas fa-robot"></i> Ask AI About This Trip
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Overlapping Trip Facts Bar -->
+  <section class="facts-overlap">
+    <div class="container">
+      <div class="facts-grid sj-card">
+        <div class="fact-tile">
+          <span class="fact-icon icon-teal"><i class="fas fa-calendar-alt"></i></span>
+          <div>
+            <small>Departure</small>
+            <strong>{{ tourInfo.departure_time || 'Scheduled Soon' }}</strong>
+          </div>
+        </div>
+
+        <div class="fact-tile">
+          <span class="fact-icon icon-emerald"><i class="fas fa-calendar-check"></i></span>
+          <div>
+            <small>Return</small>
+            <strong>{{ tourInfo.arrival_time || 'Flexible Return' }}</strong>
+          </div>
+        </div>
+
+        <div class="fact-tile">
+          <span class="fact-icon icon-sky"><i class="fas fa-route"></i></span>
+          <div>
+            <small>Route</small>
+            <strong>{{ tourInfo.route_name || tourInfo.location || 'Scenic Highway' }}</strong>
+          </div>
+        </div>
+
+        <div class="fact-tile">
+          <span class="fact-icon icon-amber"><i class="fas fa-tag"></i></span>
+          <div>
+            <small>Fare Per Person</small>
+            <strong class="fare-val">৳ {{ tourInfo.price | number }}</strong>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Two-Column Editorial Content & Sticky Booking Card -->
+  <section class="detail-body">
+    <div class="container">
+      <div class="detail-layout">
+        <!-- Main Content -->
+        <div class="detail-main">
+          <article class="content-card sj-card">
+            <span class="sj-eyebrow"><i class="fas fa-compass"></i> The Experience</span>
+            <h2 class="mt-3 mb-3">About This Journey</h2>
+            <p class="story-text">
+              {{ tourInfo.description || 'Enjoy a seamless, professionally guided journey featuring curated scenic stops, comfortable AC coach travel, and dedicated local hosts.' }}
+            </p>
+
+            <div class="highlights-grid">
+              <div class="highlight-box">
+                <i class="fas fa-bus"></i>
+                <div>
+                  <strong>AC Luxury Coach</strong>
+                  <small>Reserved reclining seating</small>
+                </div>
+              </div>
+              <div class="highlight-box">
+                <i class="fas fa-user-shield"></i>
+                <div>
+                  <strong>Verified Trip Captain</strong>
+                  <small>On-ground coordination 24/7</small>
+                </div>
+              </div>
+              <div class="highlight-box">
+                <i class="fas fa-undo-alt"></i>
+                <div>
+                  <strong>80% Refund Guarantee</strong>
+                  <small>Cancel 21+ days ahead</small>
+                </div>
+              </div>
+              <div class="highlight-box">
+                <i class="fas fa-ticket-alt"></i>
+                <div>
+                  <strong>Instant Digital Ticket</strong>
+                  <small>Tracked in My Bookings</small>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Related Packages -->
+          @if (relatedTours?.length) {
+            <section class="related-section">
+              <div class="section-head">
+                <div>
+                  <span class="sj-eyebrow"><i class="fas fa-suitcase-rolling"></i> Upgrade Your Stay</span>
+                  <h2 class="mt-2 mb-0">Related Holiday Packages</h2>
+                </div>
+              </div>
+
+              <div class="related-grid">
+                @for (pack of relatedTours; track pack.id) {
+                  <article class="pkg-card sj-card sj-card-interactive" (click)="handlePackageDetails(pack.id)">
+                    <div class="pkg-media">
+                      <img
+                        [src]="pack.image ? environment.imageBaseUrl + pack.image : defultImage"
+                        [alt]="pack.name"
+                        loading="lazy"
+                      />
+                      <div class="pkg-scrim"></div>
+                      @if (pack.trip?.route_name) {
+                        <span class="pkg-route-pill">
+                          <i class="fas fa-map-marker-alt"></i> {{ pack.trip.route_name }}
+                        </span>
+                      }
+                      <div class="pkg-inc-row">
+                        @if (pack.includes_hotel) {
+                          <span><i class="fas fa-hotel"></i> Hotel</span>
+                        }
+                        @if (pack.includes_meal) {
+                          <span><i class="fas fa-utensils"></i> Meal</span>
+                        }
+                        @if (pack.includes_bus) {
+                          <span><i class="fas fa-bus"></i> Coach</span>
+                        }
+                      </div>
+                    </div>
+
+                    <div class="pkg-body">
+                      <h3>{{ pack.name }}</h3>
+                      @if (pack.trip?.departure_time) {
+                        <div class="pkg-date">
+                          <i class="far fa-clock"></i>
+                          {{ pack.trip.departure_time | date: 'MMM d' }} – {{ pack.trip.arrival_time | date: 'MMM d' }}
+                        </div>
+                      }
+                      <p>{{ pack.description | slice: 0 : 92 }}{{ (pack.description?.length || 0) > 92 ? '...' : '' }}</p>
+                      <span class="pkg-cta">View Package Details <i class="fas fa-arrow-right"></i></span>
+                    </div>
+                  </article>
+                }
+              </div>
+            </section>
+          }
+        </div>
+
+        <!-- Sticky Reservation Sidebar -->
+        <aside class="detail-sidebar">
+          <div class="reserve-card sj-card">
+            <div class="reserve-head">
+              <small>Per Traveler Fare</small>
+              <strong>৳ {{ tourInfo.price | number }}</strong>
+              <span>Instant seat lock · Transparent pricing</span>
+            </div>
+
+            <div class="reserve-body">
+              <div class="reserve-row">
+                <span><i class="far fa-calendar-alt"></i> Departure</span>
+                <strong>{{ tourInfo.departure_time || 'Upcoming' }}</strong>
+              </div>
+              <div class="reserve-row">
+                <span><i class="far fa-calendar-check"></i> Return</span>
+                <strong>{{ tourInfo.arrival_time || 'Scheduled' }}</strong>
+              </div>
+              <div class="reserve-row">
+                <span><i class="fas fa-shield-alt"></i> Cancellation</span>
+                <strong>80% refund (21d+)</strong>
+              </div>
+
+              @if (isLoggedIn) {
+                <button type="button" class="sj-btn sj-btn-primary w-100 mt-3" (click)="bookNow(tourInfo.id)">
+                  <i class="fas fa-chair"></i> Choose Seats Now
+                </button>
+              } @else {
+                <a routerLink="/login" class="sj-btn sj-btn-primary w-100 mt-3">
+                  <i class="fas fa-sign-in-alt"></i> Login to Book Trip
+                </a>
+              }
+
+              <a routerLink="/contact" class="sj-btn sj-btn-secondary w-100 mt-2">
+                <i class="fas fa-headset"></i> Talk to Travel Desk
+              </a>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+} @else {
+  <section class="sj-page-shell">
+    <div class="container">
+      <div class="sj-empty-state">
+        <div class="sj-empty-state-icon"><i class="fas fa-compass"></i></div>
+        <h4>Tour details unavailable</h4>
+        <p>We couldn't load this departure right now. Explore all upcoming tours instead.</p>
+        <a routerLink="/tours" class="sj-btn sj-btn-primary mt-3">Back to Tours</a>
+      </div>
+    </div>
+  </section>
+}

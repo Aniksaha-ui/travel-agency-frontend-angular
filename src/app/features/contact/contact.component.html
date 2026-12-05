@@ -1,0 +1,288 @@
+<!-- Atmospheric Hero -->
+<section class="sj-page-banner contact-hero">
+  <div class="container">
+    <div class="contact-hero-grid">
+      <div>
+        <span class="sj-eyebrow sj-eyebrow-light">
+          <span class="live-dot"></span> Concierge Desk Online
+        </span>
+        <h1 class="mt-3 mb-2">
+          We're Here for Every <span class="sj-serif-accent hero-serif">Mile</span>
+        </h1>
+        <p class="mb-0" style="max-width: 600px;">
+          Whether you are customizing a family holiday, verifying visa checklists, or modifying an existing reservation, our Dhaka travel desk responds promptly.
+        </p>
+      </div>
+
+      <div class="contact-hero-metrics">
+        <div class="hero-metric">
+          <strong>&lt; 15 min</strong>
+          <span>Avg. Reply Time</span>
+        </div>
+        <div class="hero-metric">
+          <strong>24 / 7</strong>
+          <span>AI Concierge</span>
+        </div>
+        <div class="hero-metric">
+          <strong>99.2%</strong>
+          <span>Resolution Rate</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Elevated Two-Column Contact Experience -->
+<section class="contact-main-shell">
+  <div class="container">
+    <div class="contact-layout">
+      <!-- Left: Interactive Inquiry / Callback Form -->
+      <div class="contact-form-card sj-card">
+        @if (submittedRef) {
+          <div class="contact-success-state">
+            <div class="success-badge-icon"><i class="fas fa-check"></i></div>
+            <span class="sj-eyebrow">Inquiry Received</span>
+            <h2 class="mt-3 mb-2">Thank you for reaching out!</h2>
+            <p class="mb-3">
+              A {{ content.brand.name }} travel specialist has received your <strong>{{ selectedTopic }}</strong> inquiry and will get back to you shortly.
+            </p>
+            <div class="ref-pill">
+              Reference ID: <strong>{{ submittedRef }}</strong>
+            </div>
+            <div class="d-flex justify-content-center gap-3 flex-wrap mt-4">
+              <button type="button" class="sj-btn sj-btn-primary" (click)="resetForm()">
+                Send Another Inquiry
+              </button>
+              <a routerLink="/tours" class="sj-btn sj-btn-secondary">Explore Tours</a>
+            </div>
+          </div>
+        } @else {
+          <div class="form-card-head">
+            <span class="sj-eyebrow"><i class="fas fa-paper-plane"></i> Direct Message</span>
+            <h2 class="mt-2 mb-1">Request a Callback or Custom Quote</h2>
+            <p class="mb-0">Choose a topic below so we route your message directly to the right specialist.</p>
+          </div>
+
+          <div class="topic-selector">
+            <label class="selector-label">How can we help?</label>
+            <div class="topic-chips">
+              @for (topic of topics; track topic) {
+                <button
+                  type="button"
+                  class="topic-chip"
+                  [class.active]="selectedTopic === topic"
+                  (click)="selectTopic(topic)"
+                >
+                  {{ topic }}
+                </button>
+              }
+            </div>
+          </div>
+
+          <form [formGroup]="contactForm" (ngSubmit)="onSubmit()" class="contact-form-grid" novalidate>
+            <div class="cf-field">
+              <div
+                class="sj-outlined-field has-icon"
+                [class.is-invalid]="contactForm.get('fullName')?.touched && contactForm.get('fullName')?.invalid"
+              >
+                <label for="c-name">Full Name *</label>
+                <i class="fas fa-user sj-field-icon"></i>
+                <input id="c-name" type="text" formControlName="fullName" placeholder="e.g. Anik Saha" />
+              </div>
+              @if (contactForm.get('fullName')?.touched && contactForm.get('fullName')?.invalid) {
+                <small class="sj-field-error">Please enter your full name.</small>
+              }
+            </div>
+
+            <div class="cf-field">
+              <div
+                class="sj-outlined-field has-icon"
+                [class.is-invalid]="contactForm.get('email')?.touched && contactForm.get('email')?.invalid"
+              >
+                <label for="c-email">Email Address *</label>
+                <i class="fas fa-envelope sj-field-icon"></i>
+                <input id="c-email" type="email" formControlName="email" placeholder="you@example.com" />
+              </div>
+              @if (contactForm.get('email')?.touched && contactForm.get('email')?.invalid) {
+                <small class="sj-field-error">Please enter a valid email address.</small>
+              }
+            </div>
+
+            <div class="cf-field">
+              <div
+                class="sj-outlined-field has-icon"
+                [class.is-invalid]="contactForm.get('phone')?.touched && contactForm.get('phone')?.invalid"
+              >
+                <label for="c-phone">Phone / WhatsApp *</label>
+                <i class="fas fa-phone-alt sj-field-icon"></i>
+                <input id="c-phone" type="tel" formControlName="phone" placeholder="+880 1XXX-XXXXXX" />
+              </div>
+              @if (contactForm.get('phone')?.touched && contactForm.get('phone')?.invalid) {
+                <small class="sj-field-error">Please provide a reachable phone number.</small>
+              }
+            </div>
+
+            <div class="cf-field">
+              <div class="sj-outlined-field has-icon">
+                <label for="c-ref">Booking / Visa ID (Optional)</label>
+                <i class="fas fa-hashtag sj-field-icon"></i>
+                <input id="c-ref" type="text" formControlName="bookingRef" placeholder="e.g. BK-#204" />
+              </div>
+            </div>
+
+            <div class="cf-field cf-field-full">
+              <div
+                class="sj-outlined-field"
+                [class.is-invalid]="contactForm.get('message')?.touched && contactForm.get('message')?.invalid"
+              >
+                <label for="c-message">Message Details *</label>
+                <textarea
+                  id="c-message"
+                  rows="4"
+                  formControlName="message"
+                  placeholder="Share your destination, travel dates, number of guests, or question..."
+                ></textarea>
+              </div>
+              @if (contactForm.get('message')?.touched && contactForm.get('message')?.invalid) {
+                <small class="sj-field-error">Please write at least 12 characters so our team can assist you properly.</small>
+              }
+            </div>
+
+            <div class="cf-field-full d-flex justify-content-between align-items-center flex-wrap gap-3 pt-1">
+              <span class="privacy-note">
+                <i class="fas fa-lock"></i> Your details stay private and are never shared.
+              </span>
+              <button type="submit" class="sj-btn sj-btn-primary">
+                Send Message <i class="fas fa-arrow-right"></i>
+              </button>
+            </div>
+          </form>
+        }
+      </div>
+
+      <!-- Right: Direct Concierge Info & Office Stack -->
+      <aside class="contact-sidebar">
+        <!-- Direct Contact Card with Click-to-Copy -->
+        <div class="sidebar-card sj-card">
+          <h3>Direct Travel Desk</h3>
+          <p class="sidebar-sub">Tap any channel to connect or copy details instantly.</p>
+
+          <div class="channel-list">
+            <div class="channel-row">
+              <div class="channel-icon"><i class="fas fa-phone-alt"></i></div>
+              <div class="channel-info">
+                <span>Hotline</span>
+                <a [href]="'tel:' + content.contact.phonePrimary">{{ content.contact.phonePrimary }}</a>
+              </div>
+              <button
+                type="button"
+                class="copy-pill"
+                (click)="copyValue('phone', content.contact.phonePrimary)"
+              >
+                <i [class]="copiedKey === 'phone' ? 'fas fa-check' : 'far fa-copy'"></i>
+                <span>{{ copiedKey === 'phone' ? 'Copied' : 'Copy' }}</span>
+              </button>
+            </div>
+
+            <div class="channel-row">
+              <div class="channel-icon"><i class="fas fa-envelope-open-text"></i></div>
+              <div class="channel-info">
+                <span>Travel Support</span>
+                <a [href]="'mailto:' + content.contact.emailSupport">{{ content.contact.emailSupport }}</a>
+              </div>
+              <button
+                type="button"
+                class="copy-pill"
+                (click)="copyValue('support', content.contact.emailSupport)"
+              >
+                <i [class]="copiedKey === 'support' ? 'fas fa-check' : 'far fa-copy'"></i>
+                <span>{{ copiedKey === 'support' ? 'Copied' : 'Copy' }}</span>
+              </button>
+            </div>
+
+            <div class="channel-row">
+              <div class="channel-icon"><i class="fas fa-briefcase"></i></div>
+              <div class="channel-info">
+                <span>General &amp; Corporate</span>
+                <a [href]="'mailto:' + content.contact.emailGeneral">{{ content.contact.emailGeneral }}</a>
+              </div>
+              <button
+                type="button"
+                class="copy-pill"
+                (click)="copyValue('general', content.contact.emailGeneral)"
+              >
+                <i [class]="copiedKey === 'general' ? 'fas fa-check' : 'far fa-copy'"></i>
+                <span>{{ copiedKey === 'general' ? 'Copied' : 'Copy' }}</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Flagship Office Card -->
+        <div class="office-card sj-card overflow-hidden">
+          <div class="office-thumb">
+            <img src="assets/images/about2.jpg" alt="Swift Journey Banani Dhaka lounge" />
+            <span class="office-badge"><i class="fas fa-map-marker-alt"></i> Flagship Lounge</span>
+          </div>
+          <div class="office-body">
+            <h4>Dhaka Travel Lounge</h4>
+            <p class="mb-2">{{ content.contact.address }}</p>
+            <div class="office-hours">
+              <i class="far fa-clock"></i>
+              <span>{{ content.contact.hours }}</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick Support Shortcuts -->
+        <div class="quick-desk-grid">
+          <a routerLink="/add/tickets" class="desk-tile sj-card sj-card-interactive">
+            <span class="desk-tile-icon"><i class="fas fa-life-ring"></i></span>
+            <strong>Open Support Ticket</strong>
+            <small>Attach receipts &amp; track resolution</small>
+          </a>
+          <a routerLink="/aichotbot" class="desk-tile sj-card sj-card-interactive">
+            <span class="desk-tile-icon"><i class="fas fa-robot"></i></span>
+            <strong>AI Travel Concierge</strong>
+            <small>Instant 24/7 trip &amp; visa answers</small>
+          </a>
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<!-- Interactive Travel FAQ Accordion -->
+<section class="faq-section">
+  <div class="container">
+    <div class="faq-wrap">
+      <div class="text-center mb-4">
+        <span class="sj-eyebrow"><i class="fas fa-question-circle"></i> Quick Answers</span>
+        <h2 class="mt-2 fw-bold">Frequently Asked Questions</h2>
+        <p class="mb-0">Everything you need to know about bookings, refunds, and visa services.</p>
+      </div>
+
+      <div class="faq-list">
+        @for (faq of faqs; track faq.question; let i = $index) {
+          <div class="faq-item sj-card" [class.is-open]="openFaqIndex === i">
+            <button
+              type="button"
+              class="faq-trigger"
+              (click)="toggleFaq(i)"
+              [attr.aria-expanded]="openFaqIndex === i"
+            >
+              <span>{{ faq.question }}</span>
+              <i class="fas" [ngClass]="openFaqIndex === i ? 'fa-minus' : 'fa-plus'"></i>
+            </button>
+
+            @if (openFaqIndex === i) {
+              <div class="faq-answer">
+                <p>{{ faq.answer }}</p>
+              </div>
+            }
+          </div>
+        }
+      </div>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,118 @@
+.recent-activity-section {
+  padding: 56px 0;
+  background: var(--sj-surface-alt);
+  border-top: 1px solid var(--sj-border);
+  overflow-x: clip;
+}
+
+.activity-header {
+  margin-bottom: 28px;
+  text-align: left;
+}
+
+.live-indicator {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--sj-primary-soft);
+  padding: 5px 12px;
+  border-radius: var(--sj-radius-pill);
+  margin-bottom: 10px;
+}
+
+.live-indicator .dot {
+  height: 7px;
+  width: 7px;
+  background-color: var(--sj-primary);
+  border-radius: 50%;
+  animation: pulse 2s infinite;
+}
+
+.live-indicator .text {
+  color: var(--sj-primary);
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.title {
+  font-size: 1.6rem;
+  font-weight: 800;
+  color: var(--sj-ink);
+  margin: 0;
+}
+
+.subtitle {
+  display: none;
+}
+
+.activity-grid,
+.loading-skeleton {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 18px;
+}
+
+.activity-card {
+  background: var(--sj-surface);
+  border-radius: var(--sj-radius-md);
+  padding: 18px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  box-shadow: var(--sj-shadow-xs);
+  border: 1px solid var(--sj-border);
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.activity-card:hover {
+  border-color: rgba(15, 118, 110, 0.35);
+  box-shadow: var(--sj-shadow-sm);
+  transform: translateY(-2px);
+}
+
+.activity-icon {
+  width: 44px;
+  height: 44px;
+  background: var(--sj-primary-soft);
+  border-radius: 50%;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.avatar {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.activity-message {
+  color: var(--sj-ink);
+  font-weight: 600;
+  margin-bottom: 4px;
+  font-size: 0.88rem;
+  line-height: 1.4;
+}
+
+.activity-time {
+  color: var(--sj-muted);
+  font-size: 0.76rem;
+}
+
+.skeleton-card {
+  height: 84px;
+  background: var(--sj-surface);
+  border: 1px solid var(--sj-border);
+  border-radius: var(--sj-radius-md);
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}

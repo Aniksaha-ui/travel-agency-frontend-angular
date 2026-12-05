@@ -1,0 +1,133 @@
+<section class="concierge-shell">
+  <!-- Top Bar -->
+  <header class="concierge-topbar">
+    <div class="topbar-left">
+      <a routerLink="/" class="back-home-btn">
+        <i class="fas fa-arrow-left"></i>
+        <span>Back to {{ brand.name }}</span>
+      </a>
+    </div>
+
+    <div class="topbar-center">
+      <span class="concierge-mark"><i class="fas fa-robot"></i></span>
+      <div class="topbar-brand-copy">
+        <strong>AI Travel Concierge</strong>
+        <span><i class="fas fa-circle status-dot"></i> Instant Itinerary &amp; Visa Assistant</span>
+      </div>
+    </div>
+
+    <div class="topbar-right">
+      @if (hasConversation) {
+        <button type="button" class="topbar-btn" (click)="startNewChat()">
+          <i class="fas fa-plus"></i>
+          <span>New Chat</span>
+        </button>
+      }
+      <button
+        type="button"
+        class="topbar-icon-btn"
+        (click)="themeService.toggleTheme()"
+        [attr.aria-label]="themeService.theme() === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'"
+      >
+        <i [class]="themeService.theme() === 'dark' ? 'fas fa-sun' : 'fas fa-moon'"></i>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Chat Stage -->
+  <div class="concierge-body">
+    @if (hasConversation) {
+      <div class="chat-feed" #messagesPane>
+        @for (message of messages; track message.id) {
+          <div class="msg-row" [class.is-user]="message.sender === 'user'" [class.is-bot]="message.sender === 'assistant'">
+            @if (message.sender === 'user') {
+              <div class="user-bubble">
+                <p>{{ message.text }}</p>
+                <span class="msg-time">{{ message.time }}</span>
+              </div>
+            } @else {
+              <div class="bot-avatar" aria-hidden="true"><i class="fas fa-compass"></i></div>
+              <div class="bot-bubble" [class.is-error]="message.isError">
+                @if (message.html) {
+                  <div class="bot-html-content" [innerHTML]="message.html"></div>
+                } @else {
+                  <p>{{ message.text }}</p>
+                }
+                <div class="bot-meta-row">
+                  <span class="msg-time">{{ message.time }}</span>
+                  <button type="button" class="copy-msg-btn" (click)="copyMessage(message)">
+                    <i [class]="copiedMessageId === message.id ? 'fas fa-check' : 'far fa-copy'"></i>
+                    <span>{{ copiedMessageId === message.id ? 'Copied' : 'Copy' }}</span>
+                  </button>
+                </div>
+              </div>
+            }
+          </div>
+        }
+
+        @if (isTyping) {
+          <div class="msg-row is-bot">
+            <div class="bot-avatar" aria-hidden="true"><i class="fas fa-compass"></i></div>
+            <div class="bot-bubble typing-card">
+              <span></span><span></span><span></span>
+            </div>
+          </div>
+        }
+      </div>
+    } @else {
+      <div class="welcome-stage">
+        <div class="welcome-emblem"><i class="fas fa-compass"></i></div>
+        <span class="sj-eyebrow">Powered by {{ brand.name }}</span>
+        <h1>
+          Where shall we <span class="sj-serif-accent accent-serif">travel</span> next?
+        </h1>
+        <p class="welcome-sub">
+          Ask about upcoming tours, hotel comparisons, all-inclusive holiday packages, or step-by-step visa requirements.
+        </p>
+
+        <div class="starter-grid">
+          @for (shortcut of shortcuts; track shortcut.title) {
+            <button type="button" class="starter-card" (click)="useShortcut(shortcut.prompt)">
+              <span class="starter-icon"><i [class]="shortcut.icon"></i></span>
+              <div class="starter-copy">
+                <strong>{{ shortcut.title }}</strong>
+                <small>{{ shortcut.subtitle }}</small>
+              </div>
+              <i class="fas fa-arrow-right starter-arrow"></i>
+            </button>
+          }
+        </div>
+      </div>
+    }
+  </div>
+
+  <!-- Composer Dock -->
+  <footer class="composer-dock">
+    <form class="composer-form" novalidate (submit)="onComposerSubmit($event)">
+      <div class="composer-box">
+        <i class="fas fa-search composer-leading-icon"></i>
+        <input
+          type="text"
+          [formControl]="promptControl"
+          placeholder="Ask about trips, hotels, packages, or visa requirements..."
+          autocomplete="off"
+        />
+
+        @if (!isTyping) {
+          <button type="submit" class="send-btn" [disabled]="!canSend" aria-label="Send message">
+            <i class="fas fa-paper-plane"></i>
+            <span>Send</span>
+          </button>
+        } @else {
+          <button type="button" class="send-btn stop-btn" (click)="cancelRequest()" aria-label="Stop response">
+            <i class="fas fa-stop"></i>
+            <span>Stop</span>
+          </button>
+        }
+      </div>
+    </form>
+    <p class="composer-disclaimer">
+      {{ brand.name }} AI Concierge can make mistakes. Please verify live fares, schedules, and visa fees before booking.
+    </p>
+  </footer>
+</section>

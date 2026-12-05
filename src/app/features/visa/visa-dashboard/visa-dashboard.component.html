@@ -1,0 +1,193 @@
+<section class="sj-page-banner visa-dash-hero">
+  <div class="container">
+    <div class="visa-dash-head">
+      <div>
+        <span class="sj-eyebrow sj-eyebrow-light">
+          <i class="fas fa-passport"></i> Visa Portal
+        </span>
+        <h1 class="mt-3 mb-2">
+          My Visa <span class="sj-serif-accent hero-serif">Applications</span>
+        </h1>
+        <p class="mb-0" style="max-width: 580px;">
+          Monitor every active visa file, check assigned specialists, continue drafts, and review payment confirmations.
+        </p>
+      </div>
+
+      <div class="header-actions">
+        <a routerLink="/visa" class="sj-btn sj-btn-outline-light">
+          <i class="fas fa-globe"></i> Browse Visas
+        </a>
+        <a routerLink="/visa/apply" class="sj-btn sj-btn-light">
+          <i class="fas fa-plus"></i> New Application
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<main class="visa-dashboard-body">
+  <div class="container">
+    <!-- Floating Overview KPI Grid -->
+    <section class="overview-grid">
+      <article class="kpi-card sj-card">
+        <span class="overview-icon kpi-total"><i class="far fa-folder-open"></i></span>
+        <div>
+          <span>Total Applications</span>
+          <strong>{{ totalCases }}</strong>
+        </div>
+      </article>
+      <article class="kpi-card sj-card">
+        <span class="overview-icon kpi-active"><i class="far fa-clock"></i></span>
+        <div>
+          <span>In Progress</span>
+          <strong>{{ activeCases }}</strong>
+        </div>
+      </article>
+      <article class="kpi-card sj-card">
+        <span class="overview-icon kpi-action"><i class="fas fa-bell"></i></span>
+        <div>
+          <span>Action Needed</span>
+          <strong>{{ needsActionCount }}</strong>
+        </div>
+      </article>
+      <article class="kpi-card sj-card">
+        <span class="overview-icon kpi-approved"><i class="far fa-check-circle"></i></span>
+        <div>
+          <span>Approved</span>
+          <strong>{{ approvedCount }}</strong>
+        </div>
+      </article>
+    </section>
+
+    @if (paymentNotice) {
+      <div class="notice-banner">
+        <i class="fas fa-check-circle"></i> Payment status: {{ paymentNotice | titlecase }}
+      </div>
+    }
+    @if (loadError) {
+      <div class="error-banner">
+        <i class="fas fa-exclamation-circle"></i> {{ loadError }}
+      </div>
+    }
+
+    <!-- Applications Panel -->
+    <section class="applications-panel sj-card">
+      <div class="panel-head">
+        <div>
+          <h2>Applications</h2>
+          <p>Filter by stage, search by country or reference, or inspect documents and live logs.</p>
+        </div>
+
+        <div class="panel-controls">
+          <div class="filter-group">
+            @for (filter of filters; track filter.value) {
+              <button
+                type="button"
+                [class.active]="activeFilter === filter.value"
+                (click)="setFilter(filter.value)"
+              >
+                {{ filter.label }}
+              </button>
+            }
+          </div>
+
+          <div class="visa-search-wrap">
+            <div class="sj-outlined-field has-icon">
+              <label for="visa-dash-search">Search Applications</label>
+              <i class="fas fa-search sj-field-icon"></i>
+              <input
+                id="visa-dash-search"
+                type="search"
+                [value]="searchQuery"
+                (input)="onSearch($event)"
+                placeholder="Country, visa type, or ref..."
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      @if (isLoading) {
+        <div class="loading-list">
+          @for (item of [1, 2, 3]; track item) {
+            <div class="loading-row"></div>
+          }
+        </div>
+      } @else if (filteredApplications.length) {
+        <div class="application-list">
+          @for (application of filteredApplications; track application.id) {
+            <article class="application-row">
+              <div class="destination-mark"><i class="fas fa-globe-asia"></i></div>
+
+              <div class="application-main">
+                <div class="application-title">
+                  <div>
+                    <h3>{{ application.country_name || 'Visa Destination' }}</h3>
+                    <span class="app-sub">
+                      {{ application.visa_name || 'Visa Application' }} · {{ getApplicationReference(application) }}
+                    </span>
+                  </div>
+                  <div class="row-status-signs">
+                    <span class="status-pill" [ngClass]="getStatusClass(application.status)">
+                      {{ getStatusLabel(application.status) }}
+                    </span>
+                    <span
+                      class="visa-pay-sign"
+                      [ngClass]="isPaymentPaid(application.payment_status) ? 'pay-paid' : 'pay-unpaid'"
+                    >
+                      <i [class]="isPaymentPaid(application.payment_status) ? 'fas fa-check-circle' : 'fas fa-exclamation-circle'"></i>
+                      {{ isPaymentPaid(application.payment_status) ? 'PAID' : 'UNPAID' }}
+                    </span>
+                  </div>
+                </div>
+
+                <div class="application-meta">
+                  <span>
+                    <i class="far fa-calendar"></i>
+                    {{ application.applied_at ? (application.applied_at | date: 'mediumDate') : 'Draft saved' }}
+                  </span>
+                  <span>
+                    <i class="far fa-user"></i>
+                    {{ application.assigned_officer_name || 'Awaiting assignment' }}
+                  </span>
+                  <span>
+                    <i class="far fa-credit-card"></i>
+                    {{ getPaymentStatusLabel(application.payment_status) }}
+                  </span>
+                </div>
+
+                @if (application.remarks) {
+                  <p class="app-remarks">{{ application.remarks }}</p>
+                }
+              </div>
+
+              <div class="row-actions">
+                <a class="sj-btn sj-btn-secondary action-sm" [routerLink]="['/visa/application', application.id]">
+                  Details <i class="fas fa-arrow-right"></i>
+                </a>
+                @if (canContinueProcessing(application)) {
+                  <a
+                    routerLink="/visa/apply"
+                    [queryParams]="{ applicationId: application.id }"
+                    class="sj-btn sj-btn-primary action-sm"
+                  >
+                    Continue
+                  </a>
+                }
+              </div>
+            </article>
+          }
+        </div>
+      } @else if (!loadError) {
+        <div class="empty-wrap">
+          <div class="sj-empty-state border-0">
+            <div class="sj-empty-state-icon"><i class="far fa-file-alt"></i></div>
+            <h4>No applications here yet</h4>
+            <p>Choose a destination country to review checklists and start your first online visa application.</p>
+            <a routerLink="/visa" class="sj-btn sj-btn-primary mt-3">Browse Visa Countries</a>
+          </div>
+        </div>
+      }
+    </section>
+  </div>
+</main>

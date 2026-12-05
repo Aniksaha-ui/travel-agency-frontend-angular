@@ -1,0 +1,321 @@
+<section class="sj-page-banner dash-banner">
+  <div class="container">
+    <div class="dash-banner-row">
+      <div>
+        <span class="sj-eyebrow sj-eyebrow-light">
+          <i class="fas fa-life-ring"></i> Traveler Care Desk
+        </span>
+        <h1 class="mt-3 mb-2">
+          Support &amp; <span class="sj-serif-accent hero-serif">Tickets</span>
+        </h1>
+        <p class="mb-0" style="max-width: 580px;">
+          Monitor open cases, live processing progress, closed decisions, and officer remarks across all support requests.
+        </p>
+      </div>
+      <button type="button" class="sj-btn sj-btn-light" (click)="addNewTickets()">
+        <i class="fas fa-plus"></i> New Support Ticket
+      </button>
+    </div>
+  </div>
+</section>
+
+<section class="dash-body-shell">
+  <div class="container">
+    <!-- Floating KPI Summary -->
+    <div class="kpi-grid">
+      <div class="kpi-tile sj-card">
+        <span class="kpi-icon kpi-total"><i class="fas fa-ticket-alt"></i></span>
+        <div>
+          <span>Total Cases</span>
+          <strong>{{ tickets.length }}</strong>
+        </div>
+      </div>
+      <div class="kpi-tile sj-card">
+        <span class="kpi-icon kpi-warn"><i class="fas fa-sync-alt"></i></span>
+        <div>
+          <span>Active / Open</span>
+          <strong>{{ openCount }}</strong>
+        </div>
+      </div>
+      <div class="kpi-tile sj-card">
+        <span class="kpi-icon kpi-ok"><i class="fas fa-lock"></i></span>
+        <div>
+          <span>Closed / Resolved</span>
+          <strong>{{ closedCount }}</strong>
+        </div>
+      </div>
+      <div class="kpi-tile sj-card">
+        <span class="kpi-icon kpi-bad"><i class="fas fa-times-circle"></i></span>
+        <div>
+          <span>Declined</span>
+          <strong>{{ declinedCount }}</strong>
+        </div>
+      </div>
+    </div>
+
+    <!-- Filter & Search Bar -->
+    <div class="toolbar-card sj-card">
+      <div class="filter-pills">
+        @for (filter of filters; track filter.value) {
+          <button
+            type="button"
+            class="filter-pill"
+            [class.active]="activeFilter === filter.value"
+            (click)="setFilter(filter.value)"
+          >
+            {{ filter.label }}
+          </button>
+        }
+      </div>
+
+      <div class="search-box-wrap">
+        <div class="sj-outlined-field has-icon">
+          <label for="ticket-search">Search Tickets</label>
+          <i class="fas fa-search sj-field-icon"></i>
+          <input
+            id="ticket-search"
+            type="search"
+            [value]="searchQuery"
+            (input)="onSearch($event)"
+            placeholder="Search by ticket subject, ID, or remarks..."
+          />
+        </div>
+      </div>
+    </div>
+
+    @if (isLoading) {
+      <div class="row g-4">
+        @for (i of [1, 2, 3, 4, 5, 6]; track i) {
+          <div class="col-12 col-md-6 col-xl-4">
+            <app-skeleton type="card" height="240px"></app-skeleton>
+          </div>
+        }
+      </div>
+    } @else if (filteredTickets.length === 0) {
+      <div class="sj-empty-state">
+        <div class="sj-empty-state-icon"><i class="fas fa-headset"></i></div>
+        <h4>{{ tickets.length === 0 ? content.emptyStates.tickets : 'No support tickets match your filter' }}</h4>
+        <p>Need help with a booking, payment, or travel document? Create a support ticket and our care team will assist promptly.</p>
+        @if (tickets.length === 0) {
+          <button type="button" class="sj-btn sj-btn-primary mt-3" (click)="addNewTickets()">
+            <i class="fas fa-plus"></i> Create Support Ticket
+          </button>
+        } @else {
+          <button type="button" class="sj-btn sj-btn-secondary mt-3" (click)="setFilter('all'); searchQuery = ''">
+            Show All Cases
+          </button>
+        }
+      </div>
+    } @else {
+      <div class="row g-4">
+        @for (ticket of filteredTickets; track ticket.id || ticket.title; let idx = $index) {
+          <div class="col-12 col-md-6 col-xl-4">
+            <article
+              class="case-card sj-card sj-card-interactive"
+              [ngClass]="getPrimaryStatusSign(ticket).accentClass"
+              (click)="openTicketModal(ticket)"
+            >
+              <!-- Case ID + Prominent Lifecycle Status Sign (CLOSED / PROCESSING / PENDING) -->
+              <div class="case-head">
+                <div class="case-id-group">
+                  <span class="case-number">TKT-#{{ ticket.id || (idx + 1) }}</span>
+                  @if (ticket.attachment) {
+                    <span class="attachment-chip" title="Includes attachment">
+                      <i class="fas fa-paperclip"></i> File
+                    </span>
+                  }
+                </div>
+
+                <span class="case-status-sign" [ngClass]="getPrimaryStatusSign(ticket).signClass">
+                  <i [class]="getPrimaryStatusSign(ticket).icon"></i>
+                  {{ getPrimaryStatusSign(ticket).label }}
+                </span>
+              </div>
+
+              <!-- Subject & Description -->
+              <div class="case-body">
+                <h3>{{ ticket.title }}</h3>
+                @if (ticket.description) {
+                  <p class="case-desc">{{ ticket.description }}</p>
+                }
+              </div>
+
+              <!-- Inline 3-Stage Mini Lifecycle Bar -->
+              <div class="mini-stage-track" aria-label="Ticket progress">
+                <span class="mini-stage" [class.done]="getTicketProgressStep(ticket) >= 1">
+                  <i></i> Pending
+                </span>
+                <span class="mini-line" [class.done]="getTicketProgressStep(ticket) >= 2"></span>
+                <span class="mini-stage" [class.done]="getTicketProgressStep(ticket) >= 2">
+                  <i></i> Processing
+                </span>
+                <span class="mini-line" [class.done]="getTicketProgressStep(ticket) >= 3"></span>
+                <span
+                  class="mini-stage"
+                  [class.done]="getTicketProgressStep(ticket) >= 3"
+                  [class.declined]="isDeclinedTicket(ticket)"
+                >
+                  <i></i> Closed
+                </span>
+              </div>
+
+              <!-- Resolution Outcome Row -->
+              <div class="resolution-row">
+                <span class="res-label">Outcome</span>
+                <span class="sj-badge" [ngClass]="getResolutionSign(ticket).badgeClass">
+                  <i [class]="getResolutionSign(ticket).icon"></i>
+                  {{ getResolutionSign(ticket).label }}
+                </span>
+              </div>
+
+              <!-- Officer Remarks Preview (if present) -->
+              @if (ticket.remarks) {
+                <div class="remarks-callout">
+                  <i class="fas fa-comment-dots"></i>
+                  <span>{{ ticket.remarks }}</span>
+                </div>
+              }
+
+              <!-- Footer -->
+              <div class="case-foot">
+                <span class="case-meta">
+                  <i class="far fa-clock"></i>
+                  {{ ticket.created_at ? (ticket.created_at | date: 'MMM d, y') : 'Recent' }}
+                </span>
+                <span class="case-link">
+                  Inspect Case <i class="fas fa-arrow-right"></i>
+                </span>
+              </div>
+            </article>
+          </div>
+        }
+      </div>
+    }
+  </div>
+</section>
+
+<!-- Attractive Ticket Case Details Modal -->
+@if (isModalOpen && selectedTicket) {
+  <div class="sj-modal-backdrop" (click)="closeTicketModal()" role="dialog" aria-modal="true" aria-label="Ticket Details">
+    <div class="sj-modal-panel" (click)="$event.stopPropagation()">
+      <div class="sj-modal-header case-modal-head" [ngClass]="getModalHeaderTone(selectedTicket)">
+        <div>
+          <div class="modal-sign-row">
+            <span class="case-number">TKT-#{{ selectedTicket.id || 'CASE' }}</span>
+            <span class="case-status-sign" [ngClass]="getPrimaryStatusSign(selectedTicket).signClass">
+              <i [class]="getPrimaryStatusSign(selectedTicket).icon"></i>
+              {{ getPrimaryStatusSign(selectedTicket).label }}
+            </span>
+            <span class="sj-badge" [ngClass]="getResolutionSign(selectedTicket).badgeClass">
+              <i [class]="getResolutionSign(selectedTicket).icon"></i>
+              {{ getResolutionSign(selectedTicket).label }}
+            </span>
+          </div>
+          <h3>{{ selectedTicket.title }}</h3>
+        </div>
+        <button type="button" class="sj-modal-close" (click)="closeTicketModal()" aria-label="Close modal">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+
+      <div class="sj-modal-body">
+        <!-- 3-Step Visual Case Progress Tracker -->
+        <div class="case-progress">
+          <div class="prog-step" [class.done]="getTicketProgressStep(selectedTicket) >= 1">
+            <span class="prog-dot"><i class="fas fa-paper-plane"></i></span>
+            <small>Submitted</small>
+          </div>
+          <div class="prog-line" [class.done]="getTicketProgressStep(selectedTicket) >= 2"></div>
+          <div class="prog-step" [class.done]="getTicketProgressStep(selectedTicket) >= 2">
+            <span class="prog-dot"><i class="fas fa-sync-alt"></i></span>
+            <small>Processing</small>
+          </div>
+          <div class="prog-line" [class.done]="getTicketProgressStep(selectedTicket) >= 3"></div>
+          <div
+            class="prog-step"
+            [class.done]="getTicketProgressStep(selectedTicket) >= 3"
+            [class.declined]="isDeclinedTicket(selectedTicket)"
+          >
+            <span class="prog-dot">
+              <i [class]="isDeclinedTicket(selectedTicket) ? 'fas fa-times' : 'fas fa-lock'"></i>
+            </span>
+            <small>{{ isDeclinedTicket(selectedTicket) ? 'Closed (Declined)' : 'Closed' }}</small>
+          </div>
+        </div>
+
+        <div class="sj-detail-grid mt-4">
+          <div class="sj-detail-tile">
+            <label>Ticket Lifecycle</label>
+            <div class="sj-detail-val">
+              <span class="case-status-sign" [ngClass]="getPrimaryStatusSign(selectedTicket).signClass">
+                <i [class]="getPrimaryStatusSign(selectedTicket).icon"></i>
+                {{ getPrimaryStatusSign(selectedTicket).label }}
+              </span>
+            </div>
+          </div>
+
+          <div class="sj-detail-tile">
+            <label>Resolution Decision</label>
+            <div class="sj-detail-val">
+              <span class="sj-badge" [ngClass]="getResolutionSign(selectedTicket).badgeClass">
+                <i [class]="getResolutionSign(selectedTicket).icon"></i>
+                {{ getResolutionSign(selectedTicket).label }}
+              </span>
+            </div>
+          </div>
+
+          <div class="sj-detail-tile">
+            <label>Submitted By</label>
+            <div class="sj-detail-val">{{ selectedTicket.generate_by || 'You' }}</div>
+          </div>
+
+          <div class="sj-detail-tile">
+            <label>Handled By</label>
+            <div class="sj-detail-val">{{ selectedTicket.resolved_by || 'Awaiting specialist' }}</div>
+          </div>
+
+          <div class="sj-detail-tile">
+            <label>Created At</label>
+            <div class="sj-detail-val">{{ selectedTicket.created_at || 'N/A' }}</div>
+          </div>
+
+          <div class="sj-detail-tile">
+            <label>Last Updated</label>
+            <div class="sj-detail-val">{{ selectedTicket.updated_at || 'N/A' }}</div>
+          </div>
+        </div>
+
+        <div class="sj-detail-tile mt-3">
+          <label>Issue Description</label>
+          <div class="sj-detail-val modal-prose">{{ selectedTicket.description || 'No description provided.' }}</div>
+        </div>
+
+        <div class="sj-detail-tile mt-3 remarks-tile">
+          <label><i class="fas fa-comment-dots me-1"></i> Support Remarks</label>
+          <div class="sj-detail-val modal-prose">{{ selectedTicket.remarks || 'No officer remarks added yet.' }}</div>
+        </div>
+
+        @if (selectedTicket.attachment) {
+          <div class="sj-detail-tile mt-3">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <label class="mb-0">Uploaded Attachment</label>
+              <a
+                [href]="imageBaseUrl + selectedTicket.attachment"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="small fw-bold"
+              >
+                Open Full File <i class="fas fa-external-link-alt ms-1"></i>
+              </a>
+            </div>
+            <img [src]="imageBaseUrl + selectedTicket.attachment" alt="Ticket attachment" class="ticket-attachment" />
+          </div>
+        }
+      </div>
+
+      <div class="sj-modal-footer">
+        <button type="button" class="sj-btn sj-btn-primary" (click)="closeTicketModal()">Close Case</button>
+      </div>
+    </div>
+  </div>
+}

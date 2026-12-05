@@ -1,0 +1,218 @@
+.about-hero {
+  padding-bottom: 100px;
+}
+
+.hero-serif {
+  color: #5eead4;
+}
+
+.text-teal {
+  color: var(--sj-primary);
+}
+
+.about-stats-wrap {
+  margin-top: -50px;
+  position: relative;
+  z-index: 5;
+}
+
+.about-stats-grid {
+  padding: 28px 32px;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 20px;
+  text-align: center;
+}
+
+.stat-box strong {
+  display: block;
+  font-family: var(--sj-font-display);
+  font-size: clamp(1.5rem, 2.6vw, 2.2rem);
+  font-weight: 800;
+  color: var(--sj-primary);
+}
+
+.stat-box span {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--sj-muted);
+}
+
+.about-collage {
+  position: relative;
+  padding-bottom: 38px;
+}
+
+.collage-main {
+  border-radius: 26px;
+  overflow: hidden;
+  box-shadow: var(--sj-shadow-md);
+}
+
+.collage-main img {
+  width: 100%;
+  height: 410px;
+  object-fit: cover;
+  display: block;
+}
+
+.collage-inset {
+  position: absolute;
+  right: 20px;
+  bottom: 0;
+  width: 240px;
+  padding: 10px;
+  border-radius: 20px;
+  box-shadow: var(--sj-shadow-lg);
+}
+
+.collage-inset img {
+  width: 100%;
+  height: 112px;
+  object-fit: cover;
+  border-radius: 14px;
+  margin-bottom: 8px;
+}
+
+.inset-caption strong {
+  display: block;
+  font-size: 0.88rem;
+  color: var(--sj-ink);
+}
+
+.inset-caption span {
+  font-size: 0.76rem;
+  color: var(--sj-muted);
+}
+
+.about-tinted {
+  background: var(--sj-surface-alt);
+}
+
+.pillar-card {
+  padding: 30px 26px;
+}
+
+.pillar-icon {
+  width: 52px;
+  height: 52px;
+  border-radius: 16px;
+  background: var(--sj-primary-soft);
+  color: var(--sj-primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.3rem;
+  margin-bottom: 18px;
+}
+
+.pillar-card h3 {
+  font-size: 1.15rem;
+  font-weight: 700;
+  margin-bottom: 10px;
+}
+
+.pillar-card p {
+  margin: 0;
+  font-size: 0.94rem;
+  line-height: 1.65;
+}
+
+.specialist-card {
+  overflow: hidden;
+  border-radius: 22px;
+}
+
+.specialist-photo {
+  height: 240px;
+  overflow: hidden;
+}
+
+.specialist-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+  transition: transform 0.5s ease;
+}
+
+.specialist-card:hover .specialist-photo img {
+  transform: scale(1.05);
+}
+
+.specialist-body {
+  padding: 18px 20px;
+}
+
+.specialist-body h3 {
+  font-size: 1.06rem;
+  font-weight: 700;
+  margin: 0 0 3px;
+}
+
+.specialist-role {
+  display: block;
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--sj-primary);
+  margin-bottom: 4px;
+}
+
+.specialist-body small {
+  font-size: 0.78rem;
+  color: var(--sj-muted);
+}
+
+.about-cta-card {
+  padding: 40px 44px;
+  border-radius: 28px;
+  background:
+    radial-gradient(circle at 85% 20%, rgba(45, 212, 191, 0.25), transparent 40%),
+    linear-gradient(135deg, #071929 0%, #0d3a4b 54%, #0f6e67 100%);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  flex-wrap: wrap;
+  box-shadow: var(--sj-shadow-md);
+}
+
+.about-cta-card h2 {
+  color: #ffffff;
+  font-size: 1.7rem;
+  font-weight: 800;
+  margin-bottom: 6px;
+}
+
+.about-cta-card p {
+  color: rgba(241, 245, 249, 0.86);
+}
+
+.sj-btn-light {
+  background: #ffffff;
+  color: #0c1929 !important;
+}
+
+.sj-btn-outline-light {
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff !important;
+  border-color: rgba(255, 255, 255, 0.3);
+}
+
+@media (max-width: 767px) {
+  .about-stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding: 20px;
+  }
+
+  .collage-inset {
+    position: static;
+    width: 100%;
+    margin-top: 14px;
+  }
+
+  .about-cta-card {
+    padding: 28px 22px;
+  }
+}

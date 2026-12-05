@@ -1,0 +1,283 @@
+@if (isLoadingHotel) {
+  <section class="sj-page-shell">
+    <div class="container">
+      <div class="sj-empty-state">
+        <div class="sj-empty-state-icon"><i class="fas fa-circle-notch fa-spin"></i></div>
+        <h4>Loading hotel details...</h4>
+        <p>Preparing room inventory, seasonal rates, and stay amenities.</p>
+      </div>
+    </div>
+  </section>
+} @else if (pageError) {
+  <section class="sj-page-shell">
+    <div class="container">
+      <div class="sj-empty-state">
+        <div class="sj-empty-state-icon"><i class="fas fa-exclamation-triangle"></i></div>
+        <h4>Unable to load hotel</h4>
+        <p>{{ pageError }}</p>
+        <a routerLink="/" class="sj-btn sj-btn-primary mt-3">Back to Home</a>
+      </div>
+    </div>
+  </section>
+} @else if (hotel) {
+  <div class="hotel-details-container">
+    <!-- Photographic Hero -->
+    <header class="hotel-header">
+      <div class="hero-image-wrapper">
+        <img
+          [src]="hotel.photos?.length > 0 ? hotel.photos[0] : 'assets/images/banner2.jpg'"
+          [alt]="hotel.name"
+          class="main-hero-img"
+        />
+      </div>
+      <div class="hero-overlay-gradient"></div>
+
+      <div class="container hero-content">
+        <a routerLink="/" class="hero-back-link">
+          <i class="fas fa-arrow-left"></i> Back to Destinations
+        </a>
+
+        <div class="hero-top-row">
+          <div>
+            <div class="hero-badges">
+              <span class="star-pill">
+                <i class="fas fa-star"></i> {{ hotel.star_rating || '5.0' }} Star Stay
+              </span>
+              <span class="partner-pill">
+                <i class="fas fa-certificate"></i> Verified Partner
+              </span>
+            </div>
+
+            <h1>{{ hotel.name }}</h1>
+            <p class="hotel-loc-line">
+              <i class="fas fa-map-marker-alt"></i> {{ hotel.city }}, {{ hotel.country }}
+            </p>
+          </div>
+
+          @if (getWebsiteUrl(hotel.website); as websiteUrl) {
+            <a [href]="websiteUrl" target="_blank" rel="noopener noreferrer" class="sj-btn sj-btn-glass">
+              Visit Official Website <i class="fas fa-external-link-alt"></i>
+            </a>
+          }
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Layout -->
+    <section class="hotel-body-shell">
+      <div class="container">
+        <div class="hotel-layout">
+          <!-- Left Column -->
+          <div class="hotel-main">
+            <!-- Quick Info Strip -->
+            <div class="info-strip sj-card">
+              <div class="info-cell">
+                <span class="info-icon"><i class="fas fa-map-marked-alt"></i></span>
+                <div>
+                  <small>Location</small>
+                  <strong>{{ hotel.location || hotel.city || 'Central District' }}</strong>
+                </div>
+              </div>
+              <div class="info-cell">
+                <span class="info-icon"><i class="fas fa-envelope-open-text"></i></span>
+                <div>
+                  <small>Contact</small>
+                  <strong>{{ hotel.email || 'Concierge Desk' }}</strong>
+                </div>
+              </div>
+              <div class="info-cell">
+                <span class="info-icon"><i class="fas fa-spa"></i></span>
+                <div>
+                  <small>Facilities</small>
+                  <strong>{{ hotel.facilities || 'Spa, Gym, High-Speed Wi-Fi' }}</strong>
+                </div>
+              </div>
+            </div>
+
+            <!-- About Stay -->
+            <article class="section-card sj-card">
+              <span class="sj-eyebrow"><i class="fas fa-hotel"></i> Property Overview</span>
+              <h2 class="mt-3 mb-3">Experience the Stay</h2>
+              <p class="hotel-desc">
+                {{ hotel.description || 'Thoughtfully designed guest rooms with attentive hospitality, serene interiors, and convenient access to local attractions.' }}
+              </p>
+            </article>
+
+            <!-- Rooms Section -->
+            <section class="rooms-section">
+              <div class="rooms-head">
+                <div>
+                  <span class="sj-eyebrow"><i class="fas fa-bed"></i> Accommodations</span>
+                  <h2 class="mt-2 mb-0">Select Your Room</h2>
+                </div>
+                <span class="sj-badge sj-badge-info">{{ hotel.rooms?.length || 0 }} Room Types Available</span>
+              </div>
+
+              <div class="rooms-list">
+                @for (room of hotel.rooms; track room.room_id) {
+                  <article
+                    class="room-card sj-card"
+                    [class.is-selected]="selectedRoom?.room_id == room.room_id"
+                  >
+                    <div class="room-media">
+                      <img src="assets/images/s2.jpg" [alt]="'Room ' + room.room_id" loading="lazy" />
+                      <span class="occupancy-pill">
+                        <i class="fas fa-users"></i> Sleeps {{ room.max_occupancy || 2 }}
+                      </span>
+                      @if (selectedRoom?.room_id == room.room_id) {
+                        <span class="selected-pill"><i class="fas fa-check-circle"></i> Selected</span>
+                      }
+                    </div>
+
+                    <div class="room-body">
+                      <div class="room-top">
+                        <div>
+                          <h3>Room {{ room.room_id }}</h3>
+                          <span class="room-type">{{ getPrimaryRoomPrice(room)?.type_name || 'Deluxe Room' }}</span>
+                        </div>
+                        <div class="room-price">
+                          <strong>৳ {{ getPrimaryRoomPrice(room)?.price_per_night || 0 | number }}</strong>
+                          <small>per night</small>
+                        </div>
+                      </div>
+
+                      <div class="room-chips">
+                        @if (room.room_size) {
+                          <span><i class="fas fa-ruler-combined"></i> {{ room.room_size }}</span>
+                        }
+                        @if (room.amenities) {
+                          <span><i class="fas fa-concierge-bell"></i> {{ room.amenities }}</span>
+                        }
+                      </div>
+
+                      <div class="room-foot">
+                        <span class="avail-line">
+                          <i class="far fa-calendar-check"></i>
+                          <strong>Season:</strong>
+                          {{ getPrimaryRoomPrice(room)?.season_start ? (getPrimaryRoomPrice(room)?.season_start | date: 'MMM d') : 'Open' }}
+                          –
+                          {{ getPrimaryRoomPrice(room)?.season_end ? (getPrimaryRoomPrice(room)?.season_end | date: 'MMM d') : 'Year-round' }}
+                        </span>
+
+                        <button
+                          type="button"
+                          class="sj-btn"
+                          [ngClass]="selectedRoom?.room_id == room.room_id ? 'sj-btn-primary' : 'sj-btn-secondary'"
+                          (click)="onRoomSelect(room.room_id.toString())"
+                        >
+                          {{ selectedRoom?.room_id == room.room_id ? 'Selected' : 'Select Room' }}
+                        </button>
+                      </div>
+                    </div>
+                  </article>
+                }
+              </div>
+            </section>
+          </div>
+
+          <!-- Sticky Booking Sidebar -->
+          <aside class="hotel-sidebar">
+            <div class="booking-card sj-card">
+              <div class="booking-head">
+                <small>Best Price Guaranteed</small>
+                <h3>Book This Stay</h3>
+              </div>
+
+              <form [formGroup]="bookingForm" (ngSubmit)="onSubmit()" class="booking-body">
+                <div class="sj-outlined-field">
+                  <label for="hotel-room-select">Room Type</label>
+                  <select
+                    id="hotel-room-select"
+                    formControlName="hotel_room_id"
+                    #roomSelect
+                    (change)="onRoomSelect(roomSelect.value)"
+                  >
+                    <option value="">Select a room...</option>
+                    @for (room of hotel.rooms; track room.room_id) {
+                      <option [value]="room.room_id">
+                        Room #{{ room.room_id }} ({{ getPrimaryRoomPrice(room)?.type_name || 'Standard Room' }})
+                      </option>
+                    }
+                  </select>
+                </div>
+
+                <div class="two-col-inputs">
+                  <div class="sj-outlined-field">
+                    <label for="hotel-checkin">Check In</label>
+                    <input id="hotel-checkin" type="date" formControlName="check_in_date" (change)="calculateCost()" />
+                  </div>
+                  <div class="sj-outlined-field">
+                    <label for="hotel-checkout">Check Out</label>
+                    <input id="hotel-checkout" type="date" formControlName="check_out_date" (change)="calculateCost()" />
+                  </div>
+                </div>
+
+                <div class="sj-outlined-field">
+                  <label for="hotel-guests">Total Guests</label>
+                  <input id="hotel-guests" type="number" formControlName="total_persons" min="1" placeholder="1" />
+                </div>
+
+                <div>
+                  <span class="field-kicker">Payment Method</span>
+                  <div class="method-pills">
+                    <button
+                      type="button"
+                      class="method-pill"
+                      [class.active]="bookingForm.value.payment_method === 'bkash'"
+                      (click)="bookingForm.patchValue({ payment_method: 'bkash' })"
+                    >
+                      <i class="fas fa-mobile-alt"></i> bKash
+                    </button>
+                    <button
+                      type="button"
+                      class="method-pill"
+                      [class.active]="bookingForm.value.payment_method === 'nagad'"
+                      (click)="bookingForm.patchValue({ payment_method: 'nagad' })"
+                    >
+                      <i class="fas fa-wallet"></i> Nagad
+                    </button>
+                    <button
+                      type="button"
+                      class="method-pill"
+                      [class.active]="bookingForm.value.payment_method === 'card'"
+                      (click)="bookingForm.patchValue({ payment_method: 'card' })"
+                    >
+                      <i class="fas fa-credit-card"></i> Card
+                    </button>
+                  </div>
+                </div>
+
+                @if (bookingForm.value.payment_method) {
+                  <div class="sj-outlined-field">
+                    <label>{{ bookingForm.value.payment_method | titlecase }} Account</label>
+                    <input
+                      type="text"
+                      [formControlName]="bookingForm.value.payment_method"
+                      placeholder="Enter account or card number..."
+                    />
+                  </div>
+                }
+
+                <div class="total-strip">
+                  <span>Estimated Total</span>
+                  <strong>৳ {{ totalCost | number }}</strong>
+                </div>
+
+                <button type="submit" class="sj-btn sj-btn-primary w-100 confirm-btn" [disabled]="bookingForm.invalid">
+                  Confirm Reservation <i class="fas fa-arrow-right"></i>
+                </button>
+              </form>
+
+              <div class="booking-foot">
+                <i class="fab fa-cc-visa"></i>
+                <i class="fab fa-cc-mastercard"></i>
+                <i class="fab fa-cc-amex"></i>
+                <span>Encrypted Checkout</span>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+  </div>
+}

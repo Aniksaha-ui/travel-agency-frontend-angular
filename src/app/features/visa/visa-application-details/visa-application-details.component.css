@@ -1,0 +1,437 @@
+:host {
+  display: block;
+}
+
+.visa-detail-banner {
+  padding-bottom: 84px;
+}
+
+.banner-back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: rgba(241, 245, 249, 0.88);
+  font-size: 0.88rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.banner-back-link:hover {
+  color: #5eead4;
+}
+
+.details-banner-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.banner-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.sj-btn-light {
+  background: #ffffff;
+  color: #0c1929 !important;
+}
+
+.visa-details-shell {
+  margin-top: -42px;
+  position: relative;
+  z-index: 5;
+  padding-bottom: 72px;
+}
+
+.banner {
+  margin-bottom: 18px;
+  padding: 14px 18px;
+  border-radius: 16px;
+  font-weight: 600;
+}
+
+.banner-success {
+  background: var(--sj-success-soft);
+  color: var(--sj-success);
+}
+
+.banner-error {
+  background: var(--sj-danger-soft);
+  color: var(--sj-danger);
+}
+
+.summary-card,
+.content-card {
+  padding: 26px;
+}
+
+.section-kicker {
+  display: block;
+  font-size: 0.76rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--sj-primary);
+}
+
+/* 4-Stage Visual Milestone Stepper */
+.milestone-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 22px 26px;
+  margin-bottom: 22px;
+}
+
+.milestone-step {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.ms-dot {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--sj-surface-alt);
+  border: 2px solid var(--sj-border-strong);
+  color: var(--sj-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.86rem;
+  flex-shrink: 0;
+}
+
+.milestone-step.done .ms-dot {
+  background: #0f766e;
+  border-color: #0f766e;
+  color: #ffffff;
+}
+
+.milestone-step.is-rejected .ms-dot {
+  background: #be123c;
+  border-color: #be123c;
+  color: #ffffff;
+}
+
+.milestone-step strong {
+  display: block;
+  font-size: 0.88rem;
+  font-weight: 800;
+  color: var(--sj-muted);
+}
+
+.milestone-step.done strong {
+  color: var(--sj-ink);
+}
+
+.milestone-step small {
+  display: block;
+  font-size: 0.74rem;
+  color: var(--sj-muted);
+}
+
+.ms-line {
+  flex: 1;
+  height: 3px;
+  min-width: 24px;
+  border-radius: 99px;
+  background: var(--sj-border-strong);
+}
+
+.ms-line.done {
+  background: #0f766e;
+}
+
+.visa-pay-sign {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: var(--sj-radius-pill);
+  font-family: var(--sj-font-display);
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: #ffffff;
+}
+
+.visa-pay-sign.pay-paid {
+  background: #047857;
+}
+
+.visa-pay-sign.pay-unpaid {
+  background: #b45309;
+}
+
+.summary-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  margin-bottom: 22px;
+}
+
+.info-pair {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--sj-border);
+  font-size: 0.9rem;
+}
+
+.info-pair:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+.info-pair span {
+  color: var(--sj-muted);
+}
+
+.info-pair strong {
+  color: var(--sj-ink);
+  text-align: right;
+}
+
+.content-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(290px, 0.85fr);
+  gap: 22px;
+}
+
+.content-card + .content-card {
+  margin-top: 18px;
+}
+
+.document-list {
+  display: grid;
+  gap: 14px;
+  margin-top: 18px;
+}
+
+.document-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  border-radius: 16px;
+  padding: 16px 18px;
+  background: var(--sj-surface-alt);
+  border: 1px solid var(--sj-border);
+}
+
+.document-item h3,
+.timeline-copy h3 {
+  margin: 0 0 6px;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--sj-ink);
+}
+
+.document-item p,
+.document-item small,
+.timeline-copy p,
+.timeline-copy small {
+  color: var(--sj-muted);
+  margin: 0;
+  font-size: 0.88rem;
+}
+
+.document-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+}
+
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--sj-radius-pill);
+  padding: 7px 15px;
+  font-size: 0.78rem;
+  font-weight: 800;
+  background: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+}
+
+.visa-detail-banner .status-pill.status-approved {
+  background: #047857;
+  color: #ffffff;
+}
+
+.visa-detail-banner .status-pill.status-rejected {
+  background: #be123c;
+  color: #ffffff;
+}
+
+.visa-detail-banner .status-pill.status-document_pending,
+.visa-detail-banner .status-pill.status-pending,
+.visa-detail-banner .status-pill.status-processing {
+  background: #b45309;
+  color: #ffffff;
+}
+
+.visa-detail-banner .status-pill.status-default,
+.visa-detail-banner .status-pill.status-draft,
+.visa-detail-banner .status-pill.status-submitted,
+.visa-detail-banner .status-pill.status-under_review {
+  background: rgba(15, 23, 42, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  color: #ffffff;
+}
+
+.status-pill.small {
+  padding: 5px 11px;
+  font-size: 0.74rem;
+}
+
+.status-approved {
+  background: var(--sj-success-soft);
+  color: var(--sj-success);
+}
+
+.status-rejected {
+  background: var(--sj-danger-soft);
+  color: var(--sj-danger);
+}
+
+.status-document_pending,
+.status-pending,
+.status-processing {
+  background: var(--sj-accent-soft);
+  color: var(--sj-accent);
+}
+
+.status-default,
+.status-draft,
+.status-submitted,
+.status-under_review {
+  background: var(--sj-primary-soft);
+  color: var(--sj-primary);
+}
+
+.timeline {
+  position: relative;
+  margin-top: 18px;
+  padding-left: 18px;
+}
+
+.timeline::before {
+  content: '';
+  position: absolute;
+  top: 8px;
+  left: 6px;
+  bottom: 8px;
+  width: 2px;
+  background: var(--sj-border-strong);
+}
+
+.timeline-item {
+  position: relative;
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr);
+  gap: 16px;
+  padding-bottom: 20px;
+}
+
+.timeline-dot {
+  width: 14px;
+  height: 14px;
+  margin-top: 4px;
+  border-radius: 50%;
+  background: var(--sj-primary);
+  box-shadow: 0 0 0 4px var(--sj-primary-soft);
+}
+
+.requirements-list {
+  list-style: none;
+  margin: 16px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+  color: var(--sj-ink-soft);
+  font-size: 0.9rem;
+}
+
+.requirements-list i {
+  color: var(--sj-primary);
+}
+
+.action-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.action-link {
+  color: var(--sj-primary);
+  font-weight: 700;
+  font-size: 0.84rem;
+  text-decoration: none;
+}
+
+.loading-card {
+  height: 360px;
+  background: linear-gradient(90deg, var(--sj-surface-alt) 25%, var(--sj-border) 50%, var(--sj-surface-alt) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.2s infinite linear;
+}
+
+.empty-box {
+  margin-top: 16px;
+  padding: 18px;
+  border-radius: 14px;
+  border: 1px dashed var(--sj-border-strong);
+  background: var(--sj-surface-alt);
+  color: var(--sj-muted);
+  font-size: 0.9rem;
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+@media (max-width: 991px) {
+  .milestone-card {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .ms-line {
+    display: none;
+  }
+
+  .summary-grid,
+  .content-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 767px) {
+  .document-item,
+  .document-actions,
+  .info-pair {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .info-pair strong {
+    text-align: left;
+  }
+}

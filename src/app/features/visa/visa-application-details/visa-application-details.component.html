@@ -1,0 +1,288 @@
+<section class="sj-page-banner visa-detail-banner">
+  <div class="container">
+    <div class="mb-3">
+      <a routerLink="/visa/my-applications" class="banner-back-link">
+        <i class="fas fa-arrow-left"></i> Back to My Applications
+      </a>
+    </div>
+
+    @if (!isLoading && application) {
+      <div class="details-banner-row">
+        <div>
+          <span class="sj-eyebrow sj-eyebrow-light">
+            <i class="fas fa-passport"></i> Visa Application File
+          </span>
+          <h1 class="mt-3 mb-1">{{ getApplicationReference() }}</h1>
+          <p class="mb-0">
+            {{ application.country_name || 'Destination' }} · {{ application.visa_name || 'Visa Application' }}
+          </p>
+        </div>
+
+        <div class="banner-actions">
+          <span class="status-pill" [ngClass]="getStatusClass(application.status)">
+            {{ getStatusLabel(application.status) }}
+          </span>
+          @if (canContinueProcessing()) {
+            <a
+              routerLink="/visa/apply"
+              [queryParams]="{ applicationId: application.id }"
+              class="sj-btn sj-btn-light"
+            >
+              Continue Process <i class="fas fa-arrow-right"></i>
+            </a>
+          }
+        </div>
+      </div>
+    } @else {
+      <h1 class="mt-2 mb-0">Visa Application Details</h1>
+    }
+  </div>
+</section>
+
+<section class="visa-details-shell">
+  <div class="container">
+    @if (isLoading) {
+      <div class="loading-card sj-card"></div>
+    } @else if (application) {
+      @if (paymentNotice) {
+        <div class="banner banner-success">
+          <i class="fas fa-check-circle me-2"></i> Payment status: {{ paymentNotice | titlecase }}
+        </div>
+      }
+
+      @if (loadError) {
+        <div class="banner banner-error">
+          <i class="fas fa-exclamation-circle me-2"></i> {{ loadError }}
+        </div>
+      }
+
+      <!-- 4-Stage Visual Visa Milestone Stepper -->
+      <section class="milestone-card sj-card">
+        <div class="milestone-step" [class.done]="getMilestoneStep() >= 1">
+          <span class="ms-dot"><i class="fas fa-file-signature"></i></span>
+          <div>
+            <strong>Draft Created</strong>
+            <small>Option &amp; passport saved</small>
+          </div>
+        </div>
+        <div class="ms-line" [class.done]="getMilestoneStep() >= 2"></div>
+        <div class="milestone-step" [class.done]="getMilestoneStep() >= 2">
+          <span class="ms-dot"><i class="fas fa-paper-plane"></i></span>
+          <div>
+            <strong>Submitted</strong>
+            <small>Sent to visa desk</small>
+          </div>
+        </div>
+        <div class="ms-line" [class.done]="getMilestoneStep() >= 3"></div>
+        <div class="milestone-step" [class.done]="getMilestoneStep() >= 3">
+          <span class="ms-dot"><i class="fas fa-search"></i></span>
+          <div>
+            <strong>Review &amp; Docs</strong>
+            <small>Officer verification</small>
+          </div>
+        </div>
+        <div class="ms-line" [class.done]="getMilestoneStep() >= 4"></div>
+        <div
+          class="milestone-step"
+          [class.done]="getMilestoneStep() >= 4"
+          [class.is-rejected]="isRejected()"
+        >
+          <span class="ms-dot">
+            <i [class]="isRejected() ? 'fas fa-times' : 'fas fa-check'"></i>
+          </span>
+          <div>
+            <strong>{{ isRejected() ? 'Rejected' : 'Approved' }}</strong>
+            <small>Final decision</small>
+          </div>
+        </div>
+      </section>
+
+      <div class="summary-grid">
+        <div class="summary-card sj-card">
+          <span class="section-kicker">Applicant</span>
+          <div class="info-pair">
+            <span>Full Name</span>
+            <strong>{{ application.applicant_info?.full_name || 'Not Provided' }}</strong>
+          </div>
+          <div class="info-pair">
+            <span>Passport</span>
+            <strong>{{ maskPassport(application.applicant_info?.passport_number) }}</strong>
+          </div>
+          <div class="info-pair">
+            <span>Expiry</span>
+            <strong>
+              {{
+                application.applicant_info?.passport_expiry
+                  ? (application.applicant_info?.passport_expiry | date: 'mediumDate')
+                  : 'Not Provided'
+              }}
+            </strong>
+          </div>
+          <div class="info-pair">
+            <span>Contact</span>
+            <strong>{{ application.applicant_info?.phone || application.applicant_info?.email || 'Not Provided' }}</strong>
+          </div>
+        </div>
+
+        <div class="summary-card sj-card">
+          <span class="section-kicker">Application</span>
+          <div class="info-pair">
+            <span>Status</span>
+            <strong>{{ getStatusLabel(application.status) }}</strong>
+          </div>
+          <div class="info-pair">
+            <span>Booking ID</span>
+            <strong>{{ application.booking_id || 'N/A' }}</strong>
+          </div>
+          <div class="info-pair">
+            <span>Package Booking ID</span>
+            <strong>{{ application.package_booking_id || 'N/A' }}</strong>
+          </div>
+          <div class="info-pair">
+            <span>Assigned Officer</span>
+            <strong>{{ application.assigned_officer_name || 'Not Assigned' }}</strong>
+          </div>
+        </div>
+
+        <div class="summary-card sj-card">
+          <div class="d-flex justify-content-between align-items-center mb-1">
+            <span class="section-kicker">Payment</span>
+            <span class="visa-pay-sign" [ngClass]="isPaymentPaid() ? 'pay-paid' : 'pay-unpaid'">
+              <i [class]="isPaymentPaid() ? 'fas fa-check-circle' : 'fas fa-exclamation-circle'"></i>
+              {{ isPaymentPaid() ? 'PAID' : 'UNPAID' }}
+            </span>
+          </div>
+          <div class="info-pair">
+            <span>Status</span>
+            <strong>{{ getPaymentStatusLabel(application.payment_status || getLatestPayment()?.payment_status) }}</strong>
+          </div>
+          <div class="info-pair">
+            <span>Amount</span>
+            <strong>{{ getLatestPayment()?.amount ? '৳ ' + getLatestPayment()?.amount : 'N/A' }}</strong>
+          </div>
+          <div class="info-pair">
+            <span>Reference</span>
+            <strong>{{ getLatestPayment()?.transaction_reference || 'N/A' }}</strong>
+          </div>
+          <div class="info-pair">
+            <span>Method</span>
+            <strong>{{ getLatestPayment()?.payment_method || 'N/A' }}</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="content-grid">
+        <div class="main-column">
+          <section class="content-card sj-card">
+            <span class="section-kicker">Uploaded Documents</span>
+            @if (application.documents?.length) {
+              <div class="document-list">
+                @for (document of application.documents; track document.id || document.document_type) {
+                  <article class="document-item">
+                    <div>
+                      <h3>{{ document.document_type }}</h3>
+                      <p>{{ document.remarks || 'No remarks provided.' }}</p>
+                      @if (document.reviewed_by_name) {
+                        <small>Reviewed by {{ document.reviewed_by_name }}</small>
+                      }
+                    </div>
+
+                    <div class="document-actions">
+                      <span class="status-pill small" [ngClass]="getDocumentStatusClass(document.status)">
+                        {{ document.status | titlecase }}
+                      </span>
+                      @if (getDocumentUrl(document)) {
+                        <a
+                          [href]="getDocumentUrl(document)"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          class="action-link"
+                        >
+                          View File <i class="fas fa-external-link-alt ms-1"></i>
+                        </a>
+                      }
+                    </div>
+                  </article>
+                }
+              </div>
+            } @else {
+              <div class="empty-box">No documents uploaded for this application yet.</div>
+            }
+          </section>
+
+          <section class="content-card sj-card">
+            <span class="section-kicker">Status Timeline</span>
+            @if (application.status_logs?.length) {
+              <div class="timeline">
+                @for (log of application.status_logs; track log.created_at) {
+                  <div class="timeline-item">
+                    <div class="timeline-dot"></div>
+                    <div class="timeline-copy">
+                      <h3>{{ getStatusLogTitle(log) }}</h3>
+                      <p>{{ log.note || 'Status updated in the visa workflow.' }}</p>
+                      <small>
+                        {{ log.created_at | date: 'medium' }}
+                        @if (log.changed_by_name) {
+                          · {{ log.changed_by_name }}
+                        }
+                      </small>
+                    </div>
+                  </div>
+                }
+              </div>
+            } @else {
+              <div class="empty-box">No timeline entries are available for this application yet.</div>
+            }
+          </section>
+        </div>
+
+        <aside class="side-column">
+          <section class="content-card sj-card">
+            <span class="section-kicker">Customer Notes</span>
+            <p class="notes-text mt-3 mb-0">
+              {{ application.remarks || 'No customer remarks were submitted with this application.' }}
+            </p>
+          </section>
+
+          <section class="content-card sj-card">
+            <span class="section-kicker">Required Document Checklist</span>
+            @if (application.required_documents?.length) {
+              <ul class="requirements-list">
+                @for (requirement of application.required_documents; track requirement.document_name) {
+                  <li><i class="fas fa-check-circle me-2"></i>{{ requirement.document_name }}</li>
+                }
+              </ul>
+            } @else {
+              <div class="empty-box">No document rules are attached to this visa application.</div>
+            }
+          </section>
+
+          <section class="content-card sj-card">
+            <span class="section-kicker">Quick Actions</span>
+            <div class="action-stack">
+              <a routerLink="/visa/my-applications" class="sj-btn sj-btn-secondary w-100">
+                Back to Applications
+              </a>
+              @if (canContinueProcessing()) {
+                <a
+                  routerLink="/visa/apply"
+                  [queryParams]="{ applicationId: application.id }"
+                  class="sj-btn sj-btn-primary w-100"
+                >
+                  Continue Process
+                </a>
+              }
+            </div>
+          </section>
+        </aside>
+      </div>
+    } @else {
+      <div class="sj-empty-state">
+        <div class="sj-empty-state-icon"><i class="fas fa-file-excel"></i></div>
+        <h4>{{ loadError || 'Visa application not found' }}</h4>
+        <p>Return to your visa dashboard to view your active applications.</p>
+        <a routerLink="/visa/my-applications" class="sj-btn sj-btn-primary mt-3">Back to Applications</a>
+      </div>
+    }
+  </div>
+</section>

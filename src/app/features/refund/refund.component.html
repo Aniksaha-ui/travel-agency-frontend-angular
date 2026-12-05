@@ -1,0 +1,200 @@
+<section class="sj-page-banner dash-banner">
+  <div class="container">
+    <div class="dash-banner-row">
+      <div>
+        <span class="sj-eyebrow sj-eyebrow-light">
+          <i class="fas fa-undo-alt"></i> Refund Tracker
+        </span>
+        <h1 class="mt-3 mb-2">
+          My <span class="sj-serif-accent hero-serif">Refunds</span>
+        </h1>
+        <p class="mb-0" style="max-width: 580px;">
+          Review cancelled bookings, verified refund payouts, and original-vs-refunded fare breakdowns at a glance.
+        </p>
+      </div>
+      <a routerLink="/my-bookings" class="sj-btn sj-btn-light">
+        <i class="fas fa-suitcase"></i> My Bookings
+      </a>
+    </div>
+  </div>
+</section>
+
+<section class="dash-body-shell">
+  <div class="container">
+    <!-- Floating Summary Strip -->
+    <div class="kpi-grid-3">
+      <div class="kpi-tile sj-card">
+        <span class="kpi-icon kpi-total"><i class="fas fa-receipt"></i></span>
+        <div>
+          <span>Refund Requests</span>
+          <strong>{{ refunds.length }}</strong>
+        </div>
+      </div>
+      <div class="kpi-tile sj-card">
+        <span class="kpi-icon kpi-info"><i class="fas fa-tag"></i></span>
+        <div>
+          <span>Original Fares</span>
+          <strong>৳ {{ totalOriginalFare | number }}</strong>
+        </div>
+      </div>
+      <div class="kpi-tile sj-card">
+        <span class="kpi-icon kpi-ok"><i class="fas fa-wallet"></i></span>
+        <div>
+          <span>Total Refunded</span>
+          <strong>৳ {{ totalRefundAmount | number }}</strong>
+        </div>
+      </div>
+    </div>
+
+    @if (refunds.length > 0) {
+      <div class="toolbar-card sj-card">
+        <span class="toolbar-summary">Showing <strong>{{ filteredRefunds.length }}</strong> of {{ refunds.length }} refund records</span>
+        <div class="search-box-wrap">
+          <div class="sj-outlined-field has-icon">
+            <label for="refund-search">Search Refunds</label>
+            <i class="fas fa-search sj-field-icon"></i>
+            <input
+              id="refund-search"
+              type="search"
+              [value]="searchQuery"
+              (input)="onSearch($event)"
+              placeholder="Search by booking ID, trip, or reason..."
+            />
+          </div>
+        </div>
+      </div>
+    }
+
+    @if (isLoading) {
+      <div class="row g-4">
+        @for (i of [1, 2, 3, 4, 5, 6]; track i) {
+          <div class="col-12 col-md-6 col-xl-4">
+            <app-skeleton type="card" height="230px"></app-skeleton>
+          </div>
+        }
+      </div>
+    } @else if (filteredRefunds.length === 0) {
+      <div class="sj-empty-state">
+        <div class="sj-empty-state-icon"><i class="fas fa-receipt"></i></div>
+        <h4>{{ refunds.length === 0 ? content.emptyStates.refunds : 'No refunds match your search' }}</h4>
+        <p>Any refund initiated from a cancelled booking will automatically appear here with live payout details.</p>
+        @if (refunds.length === 0) {
+          <a routerLink="/my-bookings" class="sj-btn sj-btn-primary mt-3">Go to My Bookings</a>
+        } @else {
+          <button type="button" class="sj-btn sj-btn-secondary mt-3" (click)="searchQuery = ''">Clear Search</button>
+        }
+      </div>
+    } @else {
+      <div class="row g-4">
+        @for (refund of filteredRefunds; track refund.booking_id) {
+          <div class="col-12 col-md-6 col-xl-4">
+            <article class="refund-card sj-card sj-card-interactive" (click)="openRefundModal(refund)">
+              <div class="refund-card-head">
+                <span class="refund-id">BK-#{{ refund.booking_id }}</span>
+                <span class="refund-sign">
+                  <i class="fas fa-check-circle"></i> REFUNDED
+                </span>
+              </div>
+
+              <h3>{{ refund.trip_name || 'Cancelled Trip' }}</h3>
+              <p class="refund-reason">{{ refund.reason || 'Booking cancelled by traveler.' }}</p>
+
+              <div class="fare-compare">
+                <div>
+                  <small>Original Fare</small>
+                  <strong>৳ {{ refund.price || 0 | number }}</strong>
+                </div>
+                <div>
+                  <small>Refunded ({{ getRecoveryPercent(refund) }}%)</small>
+                  <strong class="refund-amount">৳ {{ refund.amount || 0 | number }}</strong>
+                </div>
+              </div>
+
+              <div class="recovery-bar-wrap" aria-label="Refund recovery ratio">
+                <div class="recovery-bar">
+                  <span [style.width.%]="getRecoveryPercent(refund)"></span>
+                </div>
+              </div>
+
+              <div class="refund-card-foot">
+                <span><i class="far fa-clock me-1"></i> {{ formatDateTime(refund.departure_time) }}</span>
+                <span class="foot-link">Inspect <i class="fas fa-arrow-right"></i></span>
+              </div>
+            </article>
+          </div>
+        }
+      </div>
+    }
+  </div>
+</section>
+
+<!-- Angular-Native Refund Details Modal -->
+@if (isModalOpen && selectedRefund) {
+  <div class="sj-modal-backdrop" (click)="closeRefundModal()" role="dialog" aria-modal="true" aria-label="Refund Details">
+    <div class="sj-modal-panel" (click)="$event.stopPropagation()">
+      <div class="sj-modal-header">
+        <div>
+          <div class="d-flex align-items-center gap-2 mb-2">
+            <span class="refund-id">BK-#{{ selectedRefund.booking_id }}</span>
+            <span class="refund-sign"><i class="fas fa-check-circle"></i> REFUNDED</span>
+          </div>
+          <h3>{{ selectedRefund.trip_name || 'Refund Record' }}</h3>
+        </div>
+        <button type="button" class="sj-modal-close" (click)="closeRefundModal()" aria-label="Close modal">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+
+      <div class="sj-modal-body">
+        <div class="sj-detail-grid">
+          <div class="sj-detail-tile">
+            <label>Original Fare</label>
+            <div class="sj-detail-val">৳ {{ selectedRefund.price | number }}</div>
+          </div>
+          <div class="sj-detail-tile">
+            <label>Refund Amount</label>
+            <div class="sj-detail-val refund-amount">৳ {{ selectedRefund.amount || 0 | number }}</div>
+          </div>
+          <div class="sj-detail-tile">
+            <label>Seats</label>
+            <div class="sj-detail-val">{{ selectedRefund.seat_ids || '—' }}</div>
+          </div>
+          <div class="sj-detail-tile">
+            <label>Booking Type</label>
+            <div class="sj-detail-val">{{ (selectedRefund.booking_type || 'Tour') | titlecase }}</div>
+          </div>
+          <div class="sj-detail-tile">
+            <label>Departure</label>
+            <div class="sj-detail-val">{{ formatDateTime(selectedRefund.departure_time) }}</div>
+          </div>
+          <div class="sj-detail-tile">
+            <label>Arrival</label>
+            <div class="sj-detail-val">{{ formatDateTime(selectedRefund.arrival_time) }}</div>
+          </div>
+        </div>
+
+        <div class="sj-detail-tile mt-3">
+          <label>Cancellation Reason</label>
+          <div class="sj-detail-val">{{ selectedRefund.reason || '—' }}</div>
+        </div>
+
+        @if (selectedRefund.description) {
+          <div class="sj-detail-tile mt-3">
+            <label>Trip Description</label>
+            <div class="sj-detail-val">{{ selectedRefund.description }}</div>
+          </div>
+        }
+
+        @if (selectedRefund.image) {
+          <div class="mt-3">
+            <img [src]="imageBaseUrl + selectedRefund.image" alt="Trip preview" class="refund-attachment" />
+          </div>
+        }
+      </div>
+
+      <div class="sj-modal-footer">
+        <button type="button" class="sj-btn sj-btn-primary" (click)="closeRefundModal()">Done</button>
+      </div>
+    </div>
+  </div>
+}

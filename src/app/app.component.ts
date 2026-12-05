@@ -1,15 +1,18 @@
 import { Component } from '@angular/core';
-import { NavigationEnd, Router } from '@angular/router';
+import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { filter } from 'rxjs';
+import { HeaderComponent } from '@layout/header/header.component';
+import { FooterComponent } from '@layout/footer/footer.component';
+import { ScrollToTopComponent } from '@layout/scroll-to-top/scroll-to-top.component';
 
 @Component({
   selector: 'app-root',
+  imports: [RouterOutlet, HeaderComponent, FooterComponent, ScrollToTopComponent],
   templateUrl: './app.component.html',
-  styleUrls: ['./app.component.css']
+  styleUrls: ['./app.component.css'],
 })
 export class AppComponent {
-  title = 'travel-agency-frontend';
-
+  title = 'Swift Journey';
   isChatbotRoute = false;
 
   constructor(private router: Router) {
@@ -23,6 +26,6 @@ export class AppComponent {
   }
 
   private updateRouteState(url: string): void {
-    this.isChatbotRoute = url.startsWith('/aichotbot');
+    this.isChatbotRoute = url.startsWith('/aichotbot') || url.startsWith('/ai-chat');
   }
 }

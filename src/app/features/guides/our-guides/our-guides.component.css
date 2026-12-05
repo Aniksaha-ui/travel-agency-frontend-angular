@@ -1,0 +1,63 @@
+.guide-profile {
+  padding: 28px 22px;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.guide-avatar {
+  width: 88px;
+  height: 88px;
+  border-radius: 50%;
+  object-fit: cover;
+  margin-bottom: 14px;
+  border: 3px solid var(--sj-primary-soft);
+}
+
+.guide-profile h3 {
+  font-size: 1.12rem;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+
+.guide-rating {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: var(--sj-radius-pill);
+  background: var(--sj-accent-soft);
+  color: var(--sj-accent);
+  font-size: 0.82rem;
+  font-weight: 700;
+  margin-bottom: 12px;
+}
+
+.guide-bio {
+  font-size: 0.88rem;
+  line-height: 1.55;
+  margin-bottom: 16px;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.guide-contacts {
+  margin-top: auto;
+  width: 100%;
+  padding-top: 14px;
+  border-top: 1px solid var(--sj-border);
+  display: grid;
+  gap: 6px;
+  font-size: 0.82rem;
+  color: var(--sj-muted);
+  text-align: left;
+}
+
+.guide-contacts i {
+  width: 18px;
+  color: var(--sj-primary);
+}

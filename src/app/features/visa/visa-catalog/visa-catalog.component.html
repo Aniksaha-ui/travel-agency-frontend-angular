@@ -1,0 +1,218 @@
+<main class="visa-page">
+  <div class="container">
+    <section class="visa-hero">
+      <div class="visa-hero-intro">
+        <span class="hero-icon"><i class="fas fa-passport"></i></span>
+        <div class="visa-hero-copy">
+          <span class="eyebrow">Guided Visa Services</span>
+          <h1>Your next destination <span class="sj-serif-accent hero-serif">starts here.</span></h1>
+          <p>Explore visa categories, compare fees and processing times, review document checklists, and apply online.</p>
+        </div>
+      </div>
+
+      <aside class="visa-hero-cta">
+        <span>Already started?</span>
+        <strong>Track your visa application</strong>
+        <p>View live review milestones, uploaded documents, and payment status in one dashboard.</p>
+        <button type="button" class="my-applications" (click)="goToApplications()">
+          <i class="fas" [ngClass]="isLoggedIn ? 'fa-folder-open' : 'fa-sign-in-alt'"></i>
+          {{ isLoggedIn ? 'My Applications' : 'Sign In to Apply' }}
+        </button>
+      </aside>
+    </section>
+
+    <section class="destination-finder">
+      <div class="finder-icon"><i class="fas fa-search"></i></div>
+      <div class="finder-copy">
+        <span>Where are you travelling?</span>
+        <strong>Find your destination</strong>
+      </div>
+      <div class="sj-outlined-field has-icon">
+        <label for="visa-country-search">Destination Country</label>
+        <i class="fas fa-search sj-field-icon"></i>
+        <input
+          id="visa-country-search"
+          type="search"
+          [value]="countrySearch"
+          (input)="onCountrySearch($event)"
+          placeholder="Search by country name or ISO code..."
+        />
+      </div>
+    </section>
+
+    @if (pageError) {
+      <div class="error-banner"><i class="fas fa-exclamation-circle"></i> {{ pageError }}</div>
+    }
+
+    <section class="country-section">
+      <div class="section-intro">
+        <div>
+          <span class="eyebrow">Destinations</span>
+          <h2>Where do you want to go?</h2>
+        </div>
+        @if (!isLoadingCountries) {
+          <span class="result-count">{{ countries.length }} destinations</span>
+        }
+      </div>
+
+      @if (isLoadingCountries) {
+        <div class="loading-state"><i class="fas fa-circle-notch fa-spin"></i> Loading destinations...</div>
+      } @else if (countries.length) {
+        <div class="country-grid">
+          @for (country of countries; track country.id) {
+            <button type="button" class="country-tile" (click)="openCountry(country)">
+              <span class="country-icon"><i class="fas fa-globe-americas"></i></span>
+              <span class="country-name">{{ country.name }}</span>
+              <span class="country-code">{{ country.iso_code || 'Visa' }}</span>
+              <i class="fas fa-arrow-right country-arrow"></i>
+            </button>
+          }
+        </div>
+      } @else {
+        <div class="empty-state">No destinations match your search right now. Try another country name.</div>
+      }
+    </section>
+  </div>
+</main>
+
+<!-- Visa Options Modal -->
+@if (isVisaModalOpen) {
+  <div class="visa-modal-backdrop" (click)="closeVisaModal()">
+    <section class="visa-modal" role="dialog" aria-modal="true" aria-label="Visa options" (click)="$event.stopPropagation()">
+      <header class="modal-header">
+        <div>
+          <span class="eyebrow">Visa options for</span>
+          <h2>{{ selectedCountry?.name }}</h2>
+        </div>
+        <button type="button" class="modal-close" (click)="closeVisaModal()" aria-label="Close visa options">
+          <i class="fas fa-times"></i>
+        </button>
+      </header>
+
+      <div class="modal-progress">
+        <span class="active">1. Choose option</span>
+        <i class="fas fa-chevron-right"></i>
+        <span [class.active]="selectedVisaType">2. Requirements</span>
+        <i class="fas fa-chevron-right"></i>
+        <span [class.active]="selectedVisaType">3. Apply</span>
+      </div>
+
+      <div class="modal-content">
+        <section class="modal-options" [class.has-selection]="selectedVisaType">
+          <div class="options-heading">
+            <div>
+              <h3>Available visa options</h3>
+              <p>Select an option to see its requirements.</p>
+            </div>
+            <div class="sj-outlined-field has-icon package-search-field">
+              <label for="visa-type-search">Visa Type</label>
+              <i class="fas fa-search sj-field-icon"></i>
+              <input
+                id="visa-type-search"
+                type="search"
+                [value]="visaTypeSearch"
+                (input)="onVisaTypeSearch($event)"
+                placeholder="Search visa type..."
+              />
+            </div>
+          </div>
+
+          @if (isLoadingVisaTypes) {
+            <div class="loading-state"><i class="fas fa-circle-notch fa-spin"></i> Loading visa options...</div>
+          } @else if (visaTypes.length) {
+            <div class="modal-type-list">
+              @for (visaType of visaTypes; track visaType.id) {
+                <button
+                  type="button"
+                  class="modal-type-card"
+                  [class.active]="selectedVisaType?.id === visaType.id"
+                  (click)="openVisaType(visaType)"
+                >
+                  <span class="type-icon"><i class="fas fa-plane-departure"></i></span>
+                  <span class="type-main">
+                    <strong>{{ visaType.visa_name }}</strong>
+                    <small>{{ visaType.processing_days ? visaType.processing_days + ' days processing' : 'Processing time varies' }}</small>
+                  </span>
+                  <span class="type-fee">{{ visaType.fee ? '৳' + visaType.fee : 'Contact us' }}</span>
+                  <i class="fas fa-chevron-right"></i>
+                </button>
+              }
+            </div>
+          } @else {
+            <div class="empty-state">No visa options are available for this country yet.</div>
+          }
+        </section>
+
+        @if (selectedVisaType) {
+          <section class="modal-details">
+            <div class="detail-title">
+              <span class="detail-icon"><i class="far fa-file-alt"></i></span>
+              <div>
+                <h3>{{ selectedVisaType.visa_name }}</h3>
+                <p>Review requirements before applying.</p>
+              </div>
+            </div>
+            <div class="detail-facts">
+              <div>
+                <span>Visa fee</span>
+                <strong>{{ selectedVisaType.fee ? '৳' + selectedVisaType.fee : 'Contact us' }}</strong>
+              </div>
+              <div>
+                <span>Processing</span>
+                <strong>{{ selectedVisaType.processing_days ? selectedVisaType.processing_days + ' days' : 'Varies' }}</strong>
+              </div>
+            </div>
+            <h4>Documents to prepare</h4>
+            @if (isLoadingRequirements) {
+              <div class="loading-state small"><i class="fas fa-circle-notch fa-spin"></i> Loading requirements...</div>
+            } @else if (requirements.length) {
+              <ul class="requirements-list">
+                @for (requirement of requirements; track requirement.id || requirement.document_name) {
+                  <li>
+                    <i class="fas" [ngClass]="requirement.is_required ? 'fa-check-circle' : 'fa-circle'"></i>
+                    <span>{{ requirement.document_name }}</span>
+                    <small>{{ requirement.is_required ? 'Required' : 'Optional' }}</small>
+                  </li>
+                }
+              </ul>
+            } @else {
+              <div class="empty-state">No document requirements have been listed yet.</div>
+            }
+
+            <button type="button" class="apply-button" (click)="goToApply()">
+              <i class="fas" [ngClass]="isLoggedIn ? 'fa-arrow-right' : 'fa-lock'"></i>
+              {{ isLoggedIn ? 'Apply for this visa' : 'Sign in to apply' }}
+            </button>
+          </section>
+        } @else {
+          <section class="modal-placeholder">
+            <span><i class="fas fa-hand-pointer"></i></span>
+            <strong>Select a visa option</strong>
+            <p>Its fees, processing time, and document checklist will appear here.</p>
+          </section>
+        }
+      </div>
+    </section>
+  </div>
+}
+
+<!-- Application Modal -->
+@if (isApplicationModalOpen) {
+  <div class="application-modal-backdrop" (click)="closeApplicationModal()">
+    <section class="application-modal" role="dialog" aria-modal="true" aria-label="Visa application" (click)="$event.stopPropagation()">
+      <header class="application-modal-header">
+        <div>
+          <span class="eyebrow">Visa application</span>
+          <strong>{{ selectedCountry?.name }} — {{ selectedVisaType?.visa_name }}</strong>
+        </div>
+        <button type="button" class="modal-close" (click)="closeApplicationModal()" aria-label="Close application">
+          <i class="fas fa-times"></i>
+        </button>
+      </header>
+      <app-visa-application-form
+        [modalCountryId]="selectedCountry?.id || null"
+        [modalVisaTypeId]="selectedVisaType?.id || null"
+      ></app-visa-application-form>
+    </section>
+  </div>
+}

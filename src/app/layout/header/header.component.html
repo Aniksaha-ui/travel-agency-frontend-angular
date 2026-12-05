@@ -1,0 +1,307 @@
+<!-- DESKTOP HEADER -->
+<header id="site-header" class="sj-header fixed-top d-none d-lg-flex" [class.is-scrolled]="isScrolled">
+  <div class="container">
+    <nav class="sj-nav" aria-label="Main navigation">
+      <a class="sj-brand" routerLink="/">
+        <span class="sj-brand-mark" aria-hidden="true">
+          <i class="fas fa-compass"></i>
+        </span>
+        <span class="sj-brand-text">
+          {{ brand.shortPrefix }}<span class="sj-brand-accent">{{ brand.shortAccent }}</span>
+        </span>
+      </a>
+
+      <ul class="sj-nav-links">
+        <li>
+          <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Home</a>
+        </li>
+        <li>
+          <a routerLink="/tours" routerLinkActive="active">Tours</a>
+        </li>
+        <li>
+          <a routerLink="/visa" routerLinkActive="active">Visa</a>
+        </li>
+        <li>
+          <a routerLink="/trending" routerLinkActive="active">Trending</a>
+        </li>
+        <li>
+          <a routerLink="/blogs" routerLinkActive="active">Journal</a>
+        </li>
+        <li>
+          <a routerLink="/about" routerLinkActive="active">About</a>
+        </li>
+        <li>
+          <a routerLink="/contact" routerLinkActive="active">Contact</a>
+        </li>
+      </ul>
+
+      <div class="sj-nav-actions">
+        <a
+          class="sj-ai-pill"
+          routerLink="/aichotbot"
+          routerLinkActive="active"
+          aria-label="Open AI Travel Concierge"
+        >
+          <i class="fas fa-robot"></i>
+          <span>AI Concierge</span>
+        </a>
+
+        <button
+          type="button"
+          class="sj-icon-btn"
+          (click)="toggleTheme()"
+          [attr.aria-label]="themeService.theme() === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'"
+          [title]="themeService.theme() === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'"
+        >
+          @if (themeService.theme() === 'dark') {
+            <i class="fas fa-sun"></i>
+          } @else {
+            <i class="fas fa-moon"></i>
+          }
+        </button>
+
+        @if (!isLogin) {
+          <a class="sj-btn sj-btn-primary sj-btn-sm" routerLink="/login">
+            Sign In
+          </a>
+        } @else {
+          <div class="sj-account-wrap">
+            <button
+              type="button"
+              class="sj-account-trigger"
+              [class.is-open]="isAccountMenuOpen"
+              (click)="toggleAccountMenu()"
+              [attr.aria-expanded]="isAccountMenuOpen"
+            >
+              <span class="sj-avatar-chip">{{ userInitials }}</span>
+              <span class="sj-account-name">{{ userName || 'My Account' }}</span>
+              <i class="fas fa-chevron-down chevron"></i>
+            </button>
+
+            @if (isAccountMenuOpen) {
+              <div class="sj-account-dropdown" role="menu">
+                <div class="dropdown-profile">
+                  <strong>{{ userName || 'Traveler' }}</strong>
+                  @if (userEmail) {
+                    <span>{{ userEmail }}</span>
+                  }
+                </div>
+
+                <div class="dropdown-links">
+                  <a routerLink="/my-bookings" routerLinkActive="active" (click)="closeAccountMenu()">
+                    <i class="fas fa-suitcase"></i>
+                    <span>My Bookings</span>
+                  </a>
+                  <a routerLink="/visa/my-applications" routerLinkActive="active" (click)="closeAccountMenu()">
+                    <i class="fas fa-passport"></i>
+                    <span>Visa Applications</span>
+                  </a>
+                  <a routerLink="/tickets" routerLinkActive="active" (click)="closeAccountMenu()">
+                    <i class="fas fa-life-ring"></i>
+                    <span>Support &amp; Tickets</span>
+                  </a>
+                  <a routerLink="/refund" routerLinkActive="active" (click)="closeAccountMenu()">
+                    <i class="fas fa-undo-alt"></i>
+                    <span>My Refunds</span>
+                  </a>
+                </div>
+
+                <div class="dropdown-foot">
+                  <button type="button" class="dropdown-logout" (click)="logout()">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <span>Sign Out</span>
+                  </button>
+                </div>
+              </div>
+            }
+          </div>
+        }
+      </div>
+    </nav>
+  </div>
+</header>
+
+<!-- MOBILE TOP HEADER -->
+<header class="mobile-top-header fixed-top d-lg-none">
+  <div class="container d-flex justify-content-between align-items-center h-100">
+    <button type="button" class="sj-icon-btn" (click)="toggleMobileMenu()" aria-label="Open menu">
+      <i class="fas fa-bars"></i>
+    </button>
+
+    <a class="sj-brand sj-brand-mobile" routerLink="/">
+      <span class="sj-brand-mark" aria-hidden="true">
+        <i class="fas fa-compass"></i>
+      </span>
+      <span class="sj-brand-text">
+        {{ brand.shortPrefix }}<span class="sj-brand-accent">{{ brand.shortAccent }}</span>
+      </span>
+    </a>
+
+    <button
+      type="button"
+      class="sj-icon-btn"
+      (click)="toggleTheme()"
+      [attr.aria-label]="themeService.theme() === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'"
+    >
+      @if (themeService.theme() === 'dark') {
+        <i class="fas fa-sun"></i>
+      } @else {
+        <i class="fas fa-moon"></i>
+      }
+    </button>
+  </div>
+</header>
+
+<!-- MOBILE SIDE DRAWER -->
+<aside class="mobile-drawer" [class.open]="isMobileMenuOpen" aria-label="Mobile navigation">
+  <div class="drawer-header">
+    <div class="sj-brand sj-brand-mobile">
+      <span class="sj-brand-mark" aria-hidden="true"><i class="fas fa-compass"></i></span>
+      <span class="sj-brand-text">{{ brand.shortPrefix }}<span class="sj-brand-accent">{{ brand.shortAccent }}</span></span>
+    </div>
+    <button type="button" class="sj-icon-btn" (click)="closeMobileMenu()" aria-label="Close menu">
+      <i class="fas fa-times"></i>
+    </button>
+  </div>
+
+  <div class="drawer-body">
+    <ul class="drawer-nav">
+      @if (isLogin) {
+        <li class="drawer-user-card">
+          <span class="sj-avatar-chip">{{ userInitials }}</span>
+          <div>
+            <strong>{{ userName || 'Traveler' }}</strong>
+            @if (userEmail) {
+              <small>{{ userEmail }}</small>
+            }
+          </div>
+        </li>
+      }
+
+      <li>
+        <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" (click)="closeMobileMenu()">
+          <i class="fas fa-home"></i> Home
+        </a>
+      </li>
+      <li>
+        <a routerLink="/tours" routerLinkActive="active" (click)="closeMobileMenu()">
+          <i class="fas fa-map-marked-alt"></i> Explore Tours
+        </a>
+      </li>
+      <li>
+        <a routerLink="/visa" routerLinkActive="active" (click)="closeMobileMenu()">
+          <i class="fas fa-passport"></i> Visa Services
+        </a>
+      </li>
+      <li>
+        <a routerLink="/trending" routerLinkActive="active" (click)="closeMobileMenu()">
+          <i class="fas fa-fire"></i> Trending Packages
+        </a>
+      </li>
+      <li>
+        <a routerLink="/blogs" routerLinkActive="active" (click)="closeMobileMenu()">
+          <i class="fas fa-newspaper"></i> Travel Journal
+        </a>
+      </li>
+      <li>
+        <a routerLink="/our-guides" routerLinkActive="active" (click)="closeMobileMenu()">
+          <i class="fas fa-user-tie"></i> Expert Guides
+        </a>
+      </li>
+      <li>
+        <a routerLink="/aichotbot" routerLinkActive="active" (click)="closeMobileMenu()">
+          <i class="fas fa-robot"></i> AI Concierge
+        </a>
+      </li>
+      <li>
+        <a routerLink="/about" routerLinkActive="active" (click)="closeMobileMenu()">
+          <i class="fas fa-info-circle"></i> About Us
+        </a>
+      </li>
+      <li>
+        <a routerLink="/contact" routerLinkActive="active" (click)="closeMobileMenu()">
+          <i class="fas fa-envelope"></i> Contact
+        </a>
+      </li>
+
+      @if (isLogin) {
+        <li class="drawer-section-label">My Account</li>
+        <li>
+          <a routerLink="/my-bookings" routerLinkActive="active" (click)="closeMobileMenu()">
+            <i class="fas fa-suitcase"></i> My Bookings
+          </a>
+        </li>
+        <li>
+          <a routerLink="/visa/my-applications" routerLinkActive="active" (click)="closeMobileMenu()">
+            <i class="fas fa-file-signature"></i> Visa Applications
+          </a>
+        </li>
+        <li>
+          <a routerLink="/tickets" routerLinkActive="active" (click)="closeMobileMenu()">
+            <i class="fas fa-life-ring"></i> Support &amp; Tickets
+          </a>
+        </li>
+        <li>
+          <a routerLink="/refund" routerLinkActive="active" (click)="closeMobileMenu()">
+            <i class="fas fa-undo-alt"></i> Refund Requests
+          </a>
+        </li>
+      }
+    </ul>
+
+    <div class="drawer-footer">
+      @if (!isLogin) {
+        <a routerLink="/login" class="sj-btn sj-btn-primary w-100" (click)="closeMobileMenu()">
+          Sign In / Continue
+        </a>
+      } @else {
+        <button type="button" class="sj-btn sj-btn-danger w-100" (click)="logout()">
+          <i class="fas fa-sign-out-alt"></i> Sign Out
+        </button>
+      }
+    </div>
+  </div>
+</aside>
+
+@if (isMobileMenuOpen) {
+  <div class="drawer-backdrop" (click)="closeMobileMenu()"></div>
+}
+
+<!-- MOBILE BOTTOM NAVIGATION -->
+<nav class="mobile-bottom-nav d-lg-none" aria-label="Quick navigation">
+  <a class="mobile-nav-item" routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">
+    <i class="fas fa-home"></i>
+    <span>Home</span>
+  </a>
+
+  <a class="mobile-nav-item" routerLink="/visa" routerLinkActive="active">
+    <i class="fas fa-passport"></i>
+    <span>Visa</span>
+  </a>
+
+  <a class="mobile-nav-center" routerLink="/tours" aria-label="Explore Tours">
+    <span class="center-fab">
+      <i class="fas fa-compass"></i>
+    </span>
+  </a>
+
+  @if (isLogin) {
+    <a class="mobile-nav-item" routerLink="/my-bookings" routerLinkActive="active">
+      <i class="fas fa-suitcase"></i>
+      <span>Bookings</span>
+    </a>
+    <a class="mobile-nav-item" routerLink="/tickets" routerLinkActive="active">
+      <i class="fas fa-life-ring"></i>
+      <span>Support</span>
+    </a>
+  } @else {
+    <a class="mobile-nav-item" routerLink="/aichotbot" routerLinkActive="active">
+      <i class="fas fa-robot"></i>
+      <span>AI Chat</span>
+    </a>
+    <a class="mobile-nav-item" routerLink="/login" routerLinkActive="active">
+      <i class="fas fa-user-circle"></i>
+      <span>Sign In</span>
+    </a>
+  }
+</nav>

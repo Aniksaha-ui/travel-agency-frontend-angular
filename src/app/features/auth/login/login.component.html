@@ -1,0 +1,99 @@
+<section class="sj-auth-shell">
+  <div class="container">
+    <div class="sj-auth-grid">
+      <div class="sj-auth-showcase d-none d-lg-flex">
+        <span class="sj-eyebrow sj-eyebrow-light">
+          <i class="fas fa-compass"></i> {{ brand.name }}
+        </span>
+        <h2>Your entire journey, organized in one place.</h2>
+        <p>
+          Access your confirmed itineraries, check live paid/unpaid booking status, track visa milestones, and chat with our AI travel concierge anytime.
+        </p>
+
+        <ul class="sj-auth-perks">
+          <li><i class="fas fa-check-circle"></i> Manage active bookings &amp; seat reservations</li>
+          <li><i class="fas fa-check-circle"></i> Track real-time visa application stages</li>
+          <li><i class="fas fa-check-circle"></i> Priority support tickets &amp; refund updates</li>
+        </ul>
+      </div>
+
+      <div class="sj-auth-card sj-card">
+        <div class="sj-auth-header">
+          <div class="sj-auth-logo"><i class="fas fa-plane-departure"></i></div>
+          <h1>Welcome Back</h1>
+          <p>Sign in to continue planning your next getaway.</p>
+        </div>
+
+        @if (errorMessage) {
+          <div class="sj-auth-alert" role="alert">
+            <i class="fas fa-exclamation-circle"></i>
+            <span>{{ errorMessage }}</span>
+          </div>
+        }
+
+        <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="sj-auth-form" novalidate>
+          <div>
+            <div
+              class="sj-outlined-field has-icon"
+              [class.is-invalid]="loginForm.get('email')?.touched && loginForm.get('email')?.invalid"
+            >
+              <label for="login-email">Email Address</label>
+              <i class="fas fa-envelope sj-field-icon"></i>
+              <input
+                id="login-email"
+                type="email"
+                formControlName="email"
+                placeholder="you@example.com"
+                autocomplete="email"
+              />
+            </div>
+            @if (loginForm.get('email')?.touched && loginForm.get('email')?.invalid) {
+              <small class="sj-field-error">Please enter a valid email address.</small>
+            }
+          </div>
+
+          <div>
+            <div
+              class="sj-outlined-field has-icon has-trailing"
+              [class.is-invalid]="loginForm.get('password')?.touched && loginForm.get('password')?.invalid"
+            >
+              <label for="login-password">Password</label>
+              <i class="fas fa-lock sj-field-icon"></i>
+              <input
+                id="login-password"
+                [type]="showPassword ? 'text' : 'password'"
+                formControlName="password"
+                placeholder="Enter your password"
+                autocomplete="current-password"
+              />
+              <button
+                type="button"
+                class="sj-field-trailing"
+                (click)="togglePasswordVisibility()"
+                [attr.aria-label]="showPassword ? 'Hide password' : 'Show password'"
+              >
+                <i [class]="showPassword ? 'fas fa-eye-slash' : 'fas fa-eye'"></i>
+              </button>
+            </div>
+            @if (loginForm.get('password')?.touched && loginForm.get('password')?.invalid) {
+              <small class="sj-field-error">Password is required.</small>
+            }
+          </div>
+
+          <button type="submit" class="sj-btn sj-btn-primary w-100 sj-auth-submit" [disabled]="isSubmitting">
+            @if (isSubmitting) {
+              <i class="fas fa-circle-notch fa-spin"></i> Signing in...
+            } @else {
+              Sign In <i class="fas fa-arrow-right"></i>
+            }
+          </button>
+        </form>
+
+        <div class="sj-auth-footer">
+          <span>Need help accessing your account?</span>
+          <a routerLink="/contact">Contact Support</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

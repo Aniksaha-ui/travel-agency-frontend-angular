@@ -1,0 +1,360 @@
+:host {
+  display: block;
+}
+
+.blog-detail-banner {
+  padding-bottom: 104px;
+}
+
+.banner-photo-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+}
+
+.banner-photo-bg img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.28;
+}
+
+.banner-photo-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(7, 25, 41, 0.92) 0%, rgba(12, 53, 71, 0.86) 55%, rgba(15, 107, 100, 0.82) 100%);
+}
+
+.article-shell {
+  max-width: 920px;
+  margin: 0 auto;
+}
+
+.banner-back-link {
+  display: flex;
+  width: fit-content;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 18px;
+  color: rgba(241, 245, 249, 0.9);
+  font-size: 0.88rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.banner-back-link:hover {
+  color: #5eead4;
+}
+
+.blog-detail-banner h1 {
+  font-size: clamp(1.9rem, 3.6vw, 3rem);
+  font-weight: 800;
+  line-height: 1.16;
+  color: #ffffff;
+}
+
+.hero-meta-row {
+  display: flex;
+  align-items: center;
+  gap: 12px 22px;
+  flex-wrap: wrap;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: rgba(241, 245, 249, 0.88);
+}
+
+.hero-meta-row i {
+  color: #5eead4;
+  margin-right: 6px;
+}
+
+.article-body-shell {
+  position: relative;
+  z-index: 5;
+  margin-top: -54px;
+  padding-bottom: 76px;
+}
+
+.article-card {
+  padding: 40px 44px;
+  overflow: hidden;
+}
+
+.article-cover {
+  border-radius: 20px;
+  overflow: hidden;
+  margin: 0 0 30px;
+  max-height: 460px;
+  border: 1px solid var(--sj-border);
+}
+
+.article-cover img {
+  width: 100%;
+  height: 100%;
+  max-height: 460px;
+  object-fit: cover;
+  display: block;
+}
+
+.article-lead {
+  font-size: 1.12rem;
+  line-height: 1.72;
+  color: var(--sj-ink);
+  font-weight: 500;
+  padding-bottom: 22px;
+  margin-bottom: 26px;
+  border-bottom: 1px solid var(--sj-border);
+}
+
+/* ==========================================================================
+   Deep styling for API-injected HTML ([innerHTML]="safeContent")
+   Handles both standard rich HTML and custom .blog-* API markup safely
+   across Light & Dark Mode with zero horizontal overflow.
+   ========================================================================== */
+.article-body {
+  font-size: 1.05rem;
+  line-height: 1.85;
+  color: var(--sj-ink-soft);
+  overflow-wrap: break-word;
+  word-wrap: break-word;
+}
+
+:host ::ng-deep .article-body * {
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+:host ::ng-deep .article-body .blog-post {
+  width: 100%;
+  display: block;
+}
+
+:host ::ng-deep .article-body h1,
+:host ::ng-deep .article-body h2,
+:host ::ng-deep .article-body h3,
+:host ::ng-deep .article-body h4,
+:host ::ng-deep .article-body .blog-header {
+  font-family: var(--sj-font-display);
+  color: var(--sj-ink) !important;
+  font-weight: 800;
+  line-height: 1.3;
+  margin-top: 2rem;
+  margin-bottom: 0.9rem;
+}
+
+:host ::ng-deep .article-body .blog-header {
+  font-size: clamp(1.5rem, 2.5vw, 2.05rem);
+  margin-top: 0.5rem;
+}
+
+:host ::ng-deep .article-body .blog-subheader {
+  font-size: 1.18rem;
+  font-weight: 600;
+  color: var(--sj-ink-soft) !important;
+  margin-bottom: 1.75rem;
+  line-height: 1.55;
+}
+
+:host ::ng-deep .article-body p,
+:host ::ng-deep .article-body .blog-paragraph,
+:host ::ng-deep .article-body li {
+  color: var(--sj-ink-soft) !important;
+  line-height: 1.85;
+}
+
+:host ::ng-deep .article-body p,
+:host ::ng-deep .article-body .blog-paragraph {
+  margin-bottom: 1.4rem;
+}
+
+:host ::ng-deep .article-body span {
+  color: inherit;
+}
+
+:host ::ng-deep .article-body a {
+  color: var(--sj-primary);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+:host ::ng-deep .article-body ul,
+:host ::ng-deep .article-body ol {
+  padding-left: 1.5rem;
+  margin-bottom: 1.5rem;
+  display: grid;
+  gap: 0.45rem;
+}
+
+:host ::ng-deep .article-body img,
+:host ::ng-deep .article-body .blog-image-wrapper img {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  height: auto !important;
+  border-radius: 16px;
+  margin: 1.5rem 0;
+  object-fit: cover;
+  box-shadow: var(--sj-shadow-sm);
+}
+
+:host ::ng-deep .article-body .blog-image-wrapper {
+  width: 100% !important;
+  margin: 2rem 0;
+}
+
+:host ::ng-deep .article-body figure {
+  margin: 2rem 0;
+}
+
+:host ::ng-deep .article-body figcaption {
+  margin-top: 8px;
+  font-size: 0.85rem;
+  color: var(--sj-muted);
+  text-align: center;
+}
+
+:host ::ng-deep .article-body blockquote,
+:host ::ng-deep .article-body .blog-highlight {
+  margin: 2rem 0;
+  padding: 22px 26px;
+  border-left: 5px solid var(--sj-primary);
+  border-radius: 6px 16px 16px 6px;
+  background: var(--sj-primary-soft);
+  color: var(--sj-ink) !important;
+  font-family: var(--sj-font-serif);
+  font-style: italic;
+  font-size: 1.18rem;
+  line-height: 1.65;
+}
+
+:host ::ng-deep .article-body pre,
+:host ::ng-deep .article-body .blog-code {
+  margin: 1.8rem 0;
+  padding: 18px 20px;
+  border-radius: 14px;
+  background: #0b1220;
+  color: #e2e8f0 !important;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.9rem;
+  line-height: 1.6;
+  overflow-x: auto;
+}
+
+:host ::ng-deep .article-body table {
+  display: block;
+  width: 100%;
+  overflow-x: auto;
+  border-collapse: collapse;
+  margin: 1.5rem 0;
+}
+
+:host ::ng-deep .article-body th,
+:host ::ng-deep .article-body td {
+  padding: 10px 14px;
+  border: 1px solid var(--sj-border-strong);
+  color: var(--sj-ink-soft);
+}
+
+:host ::ng-deep .article-body iframe,
+:host ::ng-deep .article-body video {
+  width: 100%;
+  max-width: 100%;
+  border-radius: 16px;
+  margin: 1.5rem 0;
+}
+
+/* Footer Share Strip */
+.article-footer {
+  margin-top: 38px;
+  padding-top: 24px;
+  border-top: 1px solid var(--sj-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.share-left {
+  display: flex;
+  flex-direction: column;
+}
+
+.share-label {
+  font-weight: 800;
+  font-size: 0.96rem;
+  color: var(--sj-ink);
+}
+
+.share-left small {
+  font-size: 0.8rem;
+  color: var(--sj-muted);
+}
+
+.share-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.share-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1px solid var(--sj-border-strong);
+  background: var(--sj-surface-alt);
+  color: var(--sj-ink);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+}
+
+.share-btn:hover {
+  background: #0f766e;
+  color: #ffffff;
+  border-color: #0f766e;
+}
+
+.share-copy {
+  padding: 8px 16px;
+  font-size: 0.84rem;
+}
+
+/* Bottom Discovery Card */
+.article-cta-strip {
+  padding: 26px 30px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.article-cta-strip h3 {
+  font-size: 1.18rem;
+  font-weight: 800;
+  margin: 0 0 4px;
+}
+
+.article-cta-strip p {
+  font-size: 0.9rem;
+}
+
+@media (max-width: 767px) {
+  .blog-detail-banner {
+    padding-bottom: 72px;
+  }
+
+  .article-card {
+    padding: 24px 18px;
+  }
+
+  .article-cta-strip {
+    padding: 22px 18px;
+  }
+}

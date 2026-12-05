@@ -1,0 +1,145 @@
+<section class="sj-page-banner about-hero">
+  <div class="container">
+    <span class="sj-eyebrow sj-eyebrow-light">
+      <i class="fas fa-compass"></i> About {{ brand.name }}
+    </span>
+    <h1 class="mt-3 mb-2">
+      Crafting Seamless Journeys <span class="sj-serif-accent hero-serif">Across Borders</span>
+    </h1>
+    <p class="mb-0" style="max-width: 650px;">
+      From coastal weekend escapes to international visa-ready holidays, {{ brand.name }} unites transparent digital booking with dedicated human travel specialists.
+    </p>
+  </div>
+</section>
+
+<!-- Metrics Strip -->
+<section class="about-stats-wrap">
+  <div class="container">
+    <div class="about-stats-grid sj-card">
+      @for (stat of stats; track stat.label) {
+        <div class="stat-box">
+          <strong>{{ stat.value }}</strong>
+          <span>{{ stat.label }}</span>
+        </div>
+      }
+    </div>
+  </div>
+</section>
+
+<!-- Brand Story -->
+<section class="py-5">
+  <div class="container py-lg-4">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-6">
+        <div class="about-collage">
+          <div class="collage-main">
+            <img src="assets/images/about3.jpg" alt="Curated coastal destinations" />
+          </div>
+          <div class="collage-inset sj-card">
+            <img src="assets/images/about2.jpg" alt="Swift Journey concierge lounge" />
+            <div class="inset-caption">
+              <strong>Dhaka Flagship Desk</strong>
+              <span>Serving travelers nationwide</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-6">
+        <span class="sj-eyebrow">Our Story</span>
+        <h2 class="mt-3 mb-3 fw-bold">
+          Built for Travelers Who Value <span class="sj-serif-accent text-teal">Clarity &amp; Comfort</span>
+        </h2>
+        <p class="mb-3">
+          Planning a trip shouldn't mean juggling ten disconnected tabs, opaque cancellation rules, or waiting days for visa checklist updates. {{ brand.name }} brings seat-by-seat trip bookings, verified stays, curated packages, and guided visa processing into one cohesive platform.
+        </p>
+        <p class="mb-4">
+          Whether you are booking a solo hill getaway, organizing a family resort holiday, or submitting an international visa file, our specialists and AI Travel Concierge keep every step transparent.
+        </p>
+
+        <div class="d-flex gap-3 flex-wrap">
+          <a routerLink="/tours" class="sj-btn sj-btn-primary">
+            Explore Tours <i class="fas fa-arrow-right"></i>
+          </a>
+          <a routerLink="/our-guides" class="sj-btn sj-btn-secondary">
+            Meet Our Guides
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Pillars -->
+<section class="py-5 about-tinted">
+  <div class="container py-lg-4">
+    <div class="text-center mx-auto mb-5" style="max-width: 620px;">
+      <span class="sj-eyebrow">What Sets Us Apart</span>
+      <h2 class="mt-3 fw-bold">Why Travelers Trust {{ brand.name }}</h2>
+    </div>
+
+    <div class="row g-4">
+      @for (pillar of pillars; track pillar.title) {
+        <div class="col-md-4">
+          <div class="pillar-card sj-card h-100">
+            <div class="pillar-icon"><i [class]="pillar.icon"></i></div>
+            <h3>{{ pillar.title }}</h3>
+            <p>{{ pillar.description }}</p>
+          </div>
+        </div>
+      }
+    </div>
+  </div>
+</section>
+
+<!-- Team Specialists -->
+<section class="py-5">
+  <div class="container py-lg-4">
+    <div class="d-flex justify-content-between align-items-end flex-wrap gap-3 mb-4">
+      <div>
+        <span class="sj-eyebrow"><i class="fas fa-users"></i> Leadership &amp; Desk</span>
+        <h2 class="mt-2 mb-0 fw-bold">The Specialists Behind Your Trip</h2>
+      </div>
+      <a routerLink="/contact" class="sj-btn sj-btn-secondary">
+        Speak With Our Team <i class="fas fa-arrow-right"></i>
+      </a>
+    </div>
+
+    <div class="row g-4">
+      @for (member of specialists; track member.name) {
+        <div class="col-sm-6 col-lg-3">
+          <article class="specialist-card sj-card sj-card-interactive h-100">
+            <div class="specialist-photo">
+              <img [src]="member.image" [alt]="member.name" loading="lazy" />
+            </div>
+            <div class="specialist-body">
+              <h3>{{ member.name }}</h3>
+              <span class="specialist-role">{{ member.role }}</span>
+              <small>{{ member.specialty }}</small>
+            </div>
+          </article>
+        </div>
+      }
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="pb-5">
+  <div class="container">
+    <div class="about-cta-card">
+      <div>
+        <h2>Ready to plan your next departure?</h2>
+        <p class="mb-0">Browse upcoming trips or ask our AI Travel Concierge to build a personalized itinerary.</p>
+      </div>
+      <div class="d-flex gap-3 flex-wrap">
+        <a routerLink="/aichotbot" class="sj-btn sj-btn-light">
+          <i class="fas fa-robot"></i> Launch AI Concierge
+        </a>
+        <a routerLink="/contact" class="sj-btn sj-btn-outline-light">
+          Contact Us
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
