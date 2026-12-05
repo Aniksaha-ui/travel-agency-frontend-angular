@@ -190,9 +190,19 @@
                   <i [class]="isBookingPaid(booking) ? 'fas fa-check-circle text-paid' : 'fas fa-exclamation-triangle text-unpaid'"></i>
                   <strong>{{ isBookingPaid(booking) ? 'PAID' : 'UNPAID' }}</strong> · {{ getPaymentSign(booking).note }}
                 </span>
-                <span class="foot-cta">
-                  Details <i class="fas fa-arrow-right"></i>
-                </span>
+                <div class="foot-actions">
+                  <a
+                    [routerLink]="['/book-invoice', booking.id]"
+                    class="foot-invoice-btn"
+                    (click)="$event.stopPropagation()"
+                    title="View Invoice"
+                  >
+                    <i class="fas fa-file-invoice"></i> Invoice
+                  </a>
+                  <span class="foot-cta">
+                    Details <i class="fas fa-arrow-right"></i>
+                  </span>
+                </div>
               </div>
             </article>
           </div>
@@ -361,6 +371,14 @@
       <div class="sj-modal-footer">
         <a routerLink="/add/tickets" class="sj-btn sj-btn-secondary" (click)="closeBookingModal()">
           <i class="fas fa-life-ring"></i> Need Help?
+        </a>
+
+        <a
+          [routerLink]="['/book-invoice', selectedBooking.id]"
+          class="sj-btn sj-btn-secondary"
+          (click)="closeBookingModal()"
+        >
+          <i class="fas fa-file-invoice"></i> View Invoice
         </a>
 
         @if (

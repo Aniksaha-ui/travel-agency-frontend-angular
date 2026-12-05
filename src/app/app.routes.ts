@@ -58,6 +58,15 @@ export const routes: Routes = [
       ),
   },
   {
+    path: 'book-invoice/:id',
+    title: 'Booking Invoice — Swift Journey',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('@features/bookings/booking-invoice/booking-invoice.component').then(
+        (m) => m.BookingInvoiceComponent
+      ),
+  },
+  {
     path: 'refund',
     title: 'My Refunds — Swift Journey',
     canActivate: [authGuard],

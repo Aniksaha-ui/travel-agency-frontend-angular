@@ -869,3 +869,17 @@ textarea::placeholder {
     transform: translateY(0) scale(1);
   }
 }
+
+@media print {
+  app-header,
+  app-footer,
+  app-scroll-to-top {
+    display: none !important;
+  }
+
+  body,
+  main {
+    background: #ffffff !important;
+    color: #0f172a !important;
+  }
+}

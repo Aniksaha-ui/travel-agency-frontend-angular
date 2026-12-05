@@ -1,0 +1,337 @@
+<section class="sj-page-banner inv-banner no-print">
+  <div class="container">
+    <a routerLink="/my-bookings" class="inv-back-link">
+      <i class="fas fa-arrow-left"></i> Back to My Bookings
+    </a>
+
+    <div class="inv-banner-row mt-3">
+      <div>
+        <span class="sj-eyebrow sj-eyebrow-light">
+          <i class="fas fa-file-invoice-dollar"></i> Official Booking Voucher
+        </span>
+        <h1 class="mt-3 mb-2">
+          Booking <span class="sj-serif-accent hero-serif">Invoice</span>
+        </h1>
+        <p class="mb-0 inv-banner-sub">
+          Review itemized charges, payment verification status, travel details, and download an A4 PDF copy for your records.
+        </p>
+      </div>
+
+      @if (!isLoading && invoiceData) {
+        <div class="inv-banner-actions">
+          <button type="button" class="sj-btn sj-btn-outline-light" (click)="printInvoice()">
+            <i class="fas fa-print"></i> Print
+          </button>
+          <button
+            type="button"
+            class="sj-btn sj-btn-light"
+            (click)="downloadInvoice()"
+            [disabled]="!isPaid || isDownloading"
+            [title]="!isPaid ? 'Invoice must be paid to download PDF' : 'Download PDF Invoice'"
+          >
+            <i [class]="isDownloading ? 'fas fa-spinner fa-spin' : 'fas fa-file-pdf'"></i>
+            {{ isDownloading ? 'Generating PDF...' : 'Download PDF' }}
+          </button>
+        </div>
+      }
+    </div>
+  </div>
+</section>
+
+<section class="inv-shell">
+  <div class="container">
+    @if (isLoading) {
+      <div class="inv-sheet sj-card p-4 p-md-5">
+        <div class="row g-4">
+          <div class="col-12 col-md-6">
+            <app-skeleton type="text" height="28px" width="60%"></app-skeleton>
+            <div class="mt-3">
+              <app-skeleton type="text" height="16px" width="80%"></app-skeleton>
+            </div>
+          </div>
+          <div class="col-12 col-md-6">
+            <app-skeleton type="text" height="28px" width="50%"></app-skeleton>
+            <div class="mt-3">
+              <app-skeleton type="text" height="16px" width="75%"></app-skeleton>
+            </div>
+          </div>
+          <div class="col-12">
+            <app-skeleton type="card" height="220px"></app-skeleton>
+          </div>
+        </div>
+      </div>
+    } @else if (hasError || !invoiceData) {
+      <div class="sj-empty-state inv-empty">
+        <div class="sj-empty-state-icon"><i class="fas fa-file-invoice"></i></div>
+        <h4>Invoice Not Available</h4>
+        <p>
+          We couldn't load the invoice for booking <strong>#{{ bookingId || '—' }}</strong>. Please check your connection or return to your bookings list.
+        </p>
+        <div class="d-flex justify-content-center gap-2 flex-wrap mt-4">
+          <button type="button" class="sj-btn sj-btn-secondary" (click)="loadInvoice()">
+            <i class="fas fa-redo-alt"></i> Try Again
+          </button>
+          <a routerLink="/my-bookings" class="sj-btn sj-btn-primary">
+            <i class="fas fa-suitcase"></i> Back to My Bookings
+          </a>
+        </div>
+      </div>
+    } @else {
+      <!-- Status Notice Bar (Screen Only) -->
+      @if (!isPaid) {
+        <div class="inv-alert-strip no-print">
+          <div class="d-flex align-items-center gap-3">
+            <span class="alert-strip-icon"><i class="fas fa-exclamation-triangle"></i></span>
+            <div>
+              <strong>Payment Pending (UNPAID)</strong>
+              <p class="mb-0 small">
+                PDF download is unlocked automatically once payment is verified. Contact support if you have already completed payment.
+              </p>
+            </div>
+          </div>
+          <a routerLink="/add/tickets" class="sj-btn sj-btn-secondary">
+            <i class="fas fa-life-ring"></i> Contact Support
+          </a>
+        </div>
+      }
+
+      @if (downloadError) {
+        <div class="inv-alert-strip inv-alert-danger no-print">
+          <div class="d-flex align-items-center gap-3">
+            <span class="alert-strip-icon"><i class="fas fa-info-circle"></i></span>
+            <p class="mb-0 small">{{ downloadError }}</p>
+          </div>
+        </div>
+      }
+
+      <!-- Official Printable & Exportable Invoice Sheet -->
+      <article class="inv-sheet" id="invoice-content" [class.is-paid]="isPaid" [class.is-unpaid]="!isPaid">
+        <!-- Accent Top Bar -->
+        <div class="inv-top-stripe"></div>
+
+        <!-- Subtle Map Watermark -->
+        <div class="inv-watermark" aria-hidden="true">
+          <img src="assets/images/map.png" alt="" />
+        </div>
+
+        <div class="inv-sheet-inner">
+          <!-- Invoice Header: Brand & Metadata -->
+          <header class="inv-header">
+            <div class="inv-brand-block">
+              <div class="inv-brand-mark">
+                <span class="brand-emblem"><i class="fas fa-compass"></i></span>
+                <div>
+                  <h2 class="brand-title">{{ content.brand.name }}</h2>
+                  <span class="brand-tagline">{{ content.brand.tagline }}</span>
+                </div>
+              </div>
+              <address class="brand-address">
+                <span><i class="fas fa-map-marker-alt"></i> {{ content.contact.address }}</span>
+                <span><i class="fas fa-envelope"></i> {{ content.contact.emailSupport }}</span>
+                <span><i class="fas fa-phone-alt"></i> {{ content.contact.phonePrimary }}</span>
+              </address>
+            </div>
+
+            <div class="inv-meta-block">
+              <div class="inv-label-row">
+                <span class="inv-doc-label">INVOICE</span>
+                <span class="payment-sign" [ngClass]="paymentSign.cssClass">
+                  <i [class]="paymentSign.icon"></i>
+                  {{ paymentSign.label }}
+                </span>
+              </div>
+
+              <dl class="inv-meta-grid">
+                <div>
+                  <dt>Invoice #</dt>
+                  <dd class="mono-val">{{ invoiceNumber }}</dd>
+                </div>
+                <div>
+                  <dt>Booking Ref</dt>
+                  <dd class="mono-val">BK-#{{ invoiceData.booking_id || invoiceData.id || bookingId }}</dd>
+                </div>
+                <div>
+                  <dt>{{ isPaid ? 'Payment / Travel Date' : 'Issued Date' }}</dt>
+                  <dd>
+                    {{
+                      invoiceData.departure_time
+                        ? (invoiceData.departure_time | date: 'mediumDate')
+                        : (today | date: 'mediumDate')
+                    }}
+                  </dd>
+                </div>
+                <div>
+                  <dt>Booking Type</dt>
+                  <dd class="text-capitalize">{{ invoiceData.booking_type || (isHotelBooking ? 'Hotel Booking' : 'Tour Booking') }}</dd>
+                </div>
+              </dl>
+            </div>
+          </header>
+
+          <hr class="inv-divider" />
+
+          <!-- Bill To & Payment Verification Cards -->
+          <section class="inv-parties-grid">
+            <div class="inv-info-box">
+              <span class="box-kicker"><i class="fas fa-user-check"></i> Billed To</span>
+              <h3 class="customer-name">{{ invoiceData.user_name || 'Valued Traveler' }}</h3>
+              @if (invoiceData.user_email) {
+                <p class="customer-detail">
+                  <i class="far fa-envelope"></i> {{ invoiceData.user_email }}
+                </p>
+              }
+              @if (invoiceData.user_phone) {
+                <p class="customer-detail">
+                  <i class="fas fa-phone-alt"></i> {{ invoiceData.user_phone }}
+                </p>
+              }
+            </div>
+
+            <div class="inv-info-box">
+              <span class="box-kicker"><i class="fas fa-shield-alt"></i> Payment Details</span>
+              <div class="pay-detail-rows">
+                <div class="pay-detail-item">
+                  <span>Payment Status</span>
+                  <strong [class.val-paid]="isPaid" [class.val-unpaid]="!isPaid">
+                    {{ paymentSign.label }} · {{ paymentSign.caption }}
+                  </strong>
+                </div>
+                <div class="pay-detail-item">
+                  <span>Method</span>
+                  <strong>{{ paymentMethodDisplay }}</strong>
+                </div>
+                @if (invoiceData.transaction_reference) {
+                  <div class="pay-detail-item">
+                    <span>Transaction ID</span>
+                    <strong class="mono-val">{{ invoiceData.transaction_reference }}</strong>
+                  </div>
+                }
+              </div>
+            </div>
+          </section>
+
+          <!-- Itemized Booking Breakdown -->
+          <section class="inv-table-section">
+            <h4 class="table-section-title">Reservation Breakdown</h4>
+            <div class="inv-table-wrap">
+              <table class="inv-table">
+                <thead>
+                  <tr>
+                    <th class="col-desc">Description</th>
+                    <th class="col-type">Category</th>
+                    <th class="col-details">Itinerary &amp; Seats</th>
+                    <th class="col-amount">Amount (BDT)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="col-desc" data-label="Description">
+                      <div class="item-title">{{ itemTitle }}</div>
+                      <div class="item-sub">Booking ID: #{{ invoiceData.booking_id || invoiceData.id || bookingId }}</div>
+                    </td>
+                    <td class="col-type" data-label="Category">
+                      <span class="type-pill">
+                        <i [class]="isHotelBooking ? 'fas fa-hotel' : 'fas fa-bus-alt'"></i>
+                        {{ (invoiceData.booking_type || (isHotelBooking ? 'Hotel Booking' : 'Tour')) | titlecase }}
+                      </span>
+                    </td>
+                    <td class="col-details" data-label="Details">
+                      @if (invoiceData.departure_time) {
+                        <div class="detail-line">
+                          <strong>Travel Date:</strong>
+                          {{ invoiceData.departure_time | date: 'mediumDate' }}
+                        </div>
+                      }
+
+                      @if (isHotelBooking) {
+                        <div class="detail-line">
+                          <strong>Accommodation:</strong> {{ invoiceData.hotel_name || 'Verified Hotel Stay' }}
+                        </div>
+                      } @else if (isPaid) {
+                        @if (seatChips.length > 0) {
+                          <div class="detail-line seat-line">
+                            <strong>{{ invoiceData.seat_numbers ? 'Seats:' : 'Seat IDs:' }}</strong>
+                            <div class="seat-chips">
+                              @for (seat of seatChips; track seat) {
+                                <span class="seat-chip">{{ seat }}</span>
+                              }
+                            </div>
+                          </div>
+                        }
+                      } @else {
+                        <div class="detail-line unpaid-seat-note">
+                          <i class="fas fa-info-circle"></i>
+                          Due to unpaid/cancelled status, seat number assignment is unavailable.
+                        </div>
+                      }
+                    </td>
+                    <td class="col-amount" data-label="Amount">
+                      <span class="amount-val">৳ {{ totalAmount | number: '1.2-2' }}</span>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <!-- Summary & Totals -->
+          <section class="inv-summary-row">
+            <div class="inv-notes-box">
+              <h5>Important Notes</h5>
+              <ul>
+                <li>Please carry a digital or printed copy of this voucher during check-in or boarding.</li>
+                <li>All fares are billed in Bangladeshi Taka (BDT) with zero hidden gateway surcharges.</li>
+                <li>For schedule changes or cancellations, visit <strong>My Bookings</strong> or open a support ticket.</li>
+              </ul>
+            </div>
+
+            <div class="inv-totals-card">
+              <div class="totals-line">
+                <span>Subtotal</span>
+                <strong>৳ {{ totalAmount | number: '1.2-2' }}</strong>
+              </div>
+              <div class="totals-line">
+                <span>Taxes &amp; Fees (0%)</span>
+                <strong>৳ 0.00</strong>
+              </div>
+              <div class="totals-line grand-total">
+                <span>Total {{ isPaid ? 'Paid' : 'Due' }}</span>
+                <strong>৳ {{ totalAmount | number: '1.2-2' }}</strong>
+              </div>
+            </div>
+          </section>
+
+          <!-- Footer Stamp & Actions -->
+          <footer class="inv-sheet-footer">
+            <div class="footer-thanks">
+              <p class="mb-1"><strong>Thank you for traveling with {{ content.brand.name }}!</strong></p>
+              <span class="small">This is an electronically generated invoice and does not require a physical signature.</span>
+            </div>
+
+            <div class="footer-actions no-print" data-html2canvas-ignore="true">
+              <button type="button" class="sj-btn sj-btn-secondary" (click)="printInvoice()">
+                <i class="fas fa-print"></i> Print Voucher
+              </button>
+              <button
+                type="button"
+                class="sj-btn sj-btn-primary"
+                (click)="downloadInvoice()"
+                [disabled]="!isPaid || isDownloading"
+                [title]="!isPaid ? 'Invoice must be paid to download PDF' : 'Download PDF Invoice'"
+              >
+                <i [class]="isDownloading ? 'fas fa-spinner fa-spin' : 'fas fa-file-pdf'"></i>
+                {{ isDownloading ? 'Generating PDF...' : 'Download PDF' }}
+              </button>
+            </div>
+          </footer>
+
+          @if (!isPaid) {
+            <p class="unpaid-download-hint no-print" data-html2canvas-ignore="true">
+              * PDF invoice download becomes available once payment status is marked <strong>PAID</strong>.
+            </p>
+          }
+        </div>
+      </article>
+    }
+  </div>
+</section>

@@ -16,6 +16,12 @@ export class BookingService {
     return this.http.post(`${this.baseUrl}/booking`, data);
   }
 
+  bookingInvoice(booking_id: any) {
+    return this.http.post(`${this.baseUrl}/invoice`, {
+      booking_id: booking_id,
+    });
+  }
+
   cancelBooking(id: any) {
     return this.http.post(`${this.baseUrl}/booking/cancle`, { id: id });
   }

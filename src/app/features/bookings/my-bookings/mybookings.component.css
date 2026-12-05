@@ -396,6 +396,35 @@
   color: var(--sj-accent);
 }
 
+.foot-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.foot-invoice-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 11px;
+  border-radius: var(--sj-radius-pill);
+  background: var(--sj-surface);
+  border: 1px solid var(--sj-border-strong);
+  color: var(--sj-ink);
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: border-color 0.18s ease, color 0.18s ease, background-color 0.18s ease;
+}
+
+.foot-invoice-btn:hover {
+  border-color: var(--sj-primary);
+  color: var(--sj-primary);
+  background: var(--sj-surface);
+}
+
 .foot-cta {
   font-size: 0.84rem;
   font-weight: 800;
